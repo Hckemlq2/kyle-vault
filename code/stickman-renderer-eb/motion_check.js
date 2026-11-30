@@ -1,0 +1,8 @@
+// Samples every character's joints on every frame WITHOUT rendering, to find pops: node motion_check.js <page> <t0> <t1>
+const { chromium } = require('playwright'); const path = require('path');
+(async () => { const [page, a, b] = process.argv.slice(2); const br = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); const p = await br.newPage({ viewport: { width: 1080, height: 1920 } }); p.setDefaultTimeout(0);
+  p.on('pageerror', e => console.log('PAGE EXC:', String(e.stack || e).slice(0, 800))); await p.goto('file://' + path.join(__dirname, page)); await p.evaluate(() => window.ready);
+  const res = await p.evaluate(([t0, t1]) => { const rec = {}; const orig = perform; let cur = null; window.perform = function (ch, T, cam, o) { const J = orig(ch, T, cam, o); (cur[ch.name] = cur[ch.name] || []).push([J.head, J.armL, J.armR, J.root].map(v => [v[0], v[1], v[2]])); return J; };
+    const out = []; for (let f = Math.round(t0 * 30); f < Math.round(t1 * 30); f++) { const T = (f + 0.5) / 30; cur = {}; sprBegin(); FXQ.length = 0; let s = SH[SH.length - 1]; for (const k of SH) if (T >= k.a && T < k.b) { s = k; break; } const r = s.f(T - s.a, (T - s.a) / (s.b - s.a), T);
+      for (const k in MESHES) MESHES[k].data.length = 0; BL.length = 0; sprBegin(); out.push({ f, shot: s.a, cam: [r.cam.eye, r.cam.target, [r.cam.fov, r.env.focus, 0]], ch: Object.fromEntries(Object.entries(cur).map(([k, v]) => [k, v[0]])) }); } return out; }, [parseFloat(a), parseFloat(b)]);
+  require('fs').writeFileSync('out/motion.json', JSON.stringify(res)); console.log('frames', res.length); await br.close(); })();

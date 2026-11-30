@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:#000;overflow:hidden} #gl,#ov{position:absolute;left:0;top:0;width:1080px;height:1920px}
+</style></head><body>
+<canvas id="gl" width="1080" height="1920"></canvas><canvas id="ov" width="1080" height="1920"></canvas>
+<script>window.RSCALE = +(new URLSearchParams(location.search).get('rs') || 0.75);</script>
+<script src="engine.js"></script><script src="engine2.js"></script><script src="mats2.js"></script><script src="stick.js"></script><script src="mats_eb.js"></script><script src="mats_eb2.js"></script><script src="paint_eb.js"></script><script src="stick2d.js"></script><script src="anim.js"></script><script src="cast_eb.js"></script>
+<script src="timing_ko.js"></script><script src="overlay2.js"></script><script src="film_core.js"></script><script src="jprops.js"></script><script src="env_eb.js"></script><script src="sets_eb1.js"></script><script src="sets_eb2.js"></script><script src="sets_eb3.js"></script><script src="film_eb0.js"></script><script src="film_dbg.js"></script><script src="film_end.js"></script>
+<script>
+window.ready = (async () => { await Promise.all(['900 100px Inter', '800 100px Inter', '700 100px Inter', '600 100px Inter'].map(f => document.fonts.load(f)));
+  const t0 = performance.now(); buildAtlas2(); buildMaterials2(); return { err: window.glError || null, build: Math.round(performance.now() - t0), rw: RW, rh: RH, inter800: document.fonts.check('800 68px Inter') }; })();
+</script></body></html>
