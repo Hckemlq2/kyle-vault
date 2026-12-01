@@ -11,3 +11,4 @@ segs*/
 .obsidian/workspace*
 .obsidian/cache
 .DS_Store
+dist/
