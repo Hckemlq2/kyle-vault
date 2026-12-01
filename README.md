@@ -20,6 +20,10 @@ In a chat that can attach GitHub repos, Claude clones it, reads Home.md and the 
 
 When something new is made, say "update my vault" so the new note gets added.
 
+## See it as a galaxy
+
+Open the Vault Blueprint website, then **Vault → Choose a .zip** and pick this repo's .zip (GitHub → Code → Download ZIP). Your notes stay in your browser.
+
 ## What's inside
 
 | Folder | What it holds |
@@ -31,3 +35,4 @@ When something new is made, say "update my vault" so the new note gets added.
 | Roblox games, Websites and tools, School and group work, Older projects | one note per project |
 | Build notes | Claude's working notes from each video build |
 | code | the video renderers and render-queue scripts (no video, voice or photo files) |
+| blueprint-site | the public Vault Blueprint website that Vercel deploys (app + blank blueprint only, none of these notes) |

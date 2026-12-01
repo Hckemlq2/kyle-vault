@@ -1,0 +1,1097 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+</head>
+<body>
+<title>Vault Blueprint</title>
+<meta name="description" content="Your notes as a 3D galaxy. A free Obsidian-style vault blueprint: keep your own memory, write notes, and hand an AI only what it needs.">
+<meta property="og:title" content="Vault Blueprint">
+<meta property="og:description" content="Your notes as a 3D galaxy. Keep your own memory and use it with AI.">
+<meta name="theme-color" content="#02030a">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2302030a'/%3E%3Cpath d='M16 16m-2 0a2 2 0 1 0 4 0a5 5 0 1 0-10 0a8 8 0 1 0 16 0a11 11 0 1 0-22 0' fill='none' stroke='%23cfe0ff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool, calm and cinematic: a night sky you can work in
+   IDEA a notes vault seen as a spiral galaxy: folders are orbits, notes are stars, links are light
+   PICTURE the full-screen WebGL galaxy (arms, nebula, core, sky) with the notes graph inside it
+   COLOUR deep space ground, galaxy colours from the chosen theme, neutral glass panels with white ink
+   TYPE Inter throughout, one weight scale, tight display sizes for titles
+   LAYOUT galaxy fills the screen; brand + search top left, tools top right, reader and drawers on the right (bottom sheets on phones) */
+:root{color-scheme:dark;--bg:#02030a;--ink:#eef0f6;--mute:#9298a8;--dim:#626878;--glass:rgba(12,14,22,.78);--glass2:rgba(22,25,36,.92);--edge:rgba(255,255,255,.09);--edge2:rgba(255,255,255,.16);--acc:#a8c8ff;--pill:rgba(30,33,46,.82);--pill-h:rgba(44,48,64,.92)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);overflow:hidden}
+body{font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+#app{position:fixed;inset:0;overflow:hidden;background:var(--bg)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#gl.drag{cursor:grabbing}#gl.hot{cursor:pointer}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.5) 100%)}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.cl{position:absolute;left:0;top:0;text-align:center;white-space:nowrap;will-change:transform}
+.cl b{display:block;font-size:11.5px;font-weight:600;color:#fff;letter-spacing:-.01em;text-shadow:0 0 10px rgba(0,0,0,.9),0 0 3px #000}
+.cl span{display:block;font-size:10.5px;color:#9aa1b2;text-shadow:0 0 6px #000}
+.nl{position:absolute;left:0;top:0;font-size:12px;font-weight:500;color:#fff;background:rgba(14,16,26,.85);border:1px solid var(--edge2);padding:3px 9px;border-radius:8px;white-space:nowrap;max-width:60vw;overflow:hidden;text-overflow:ellipsis}
+#tl{position:absolute;z-index:4;top:calc(12px + env(safe-area-inset-top,0px));left:calc(14px + env(safe-area-inset-left,0px));width:300px}
+.brand{display:flex;align-items:center;gap:9px;height:34px}
+.brand svg{flex:none}
+.brand b{font-size:15px;font-weight:650;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fps{font-size:10.5px;color:var(--dim);font-variant-numeric:tabular-nums;margin-left:4px}
+#q{margin-top:8px;width:100%;height:38px;border-radius:999px;border:1px solid var(--edge);background:var(--pill);color:var(--ink);font-size:16px;padding:0 15px;outline:none;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#q::placeholder{color:#7d8394}
+#q:focus{border-color:var(--edge2);background:var(--glass2)}
+#results{margin-top:6px;max-height:min(58vh,520px);overflow:auto;background:var(--glass2);border:1px solid var(--edge);border-radius:14px;padding:6px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#results h4{margin:8px 9px 4px;font-size:11.5px;font-weight:600;color:var(--mute)}
+.res{display:block;width:100%;text-align:left;background:none;border:0;padding:7px 10px;border-radius:9px;cursor:pointer}
+.res:hover,.res.on{background:rgba(255,255,255,.07)}
+.res b{display:block;font-weight:500;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.res span{display:block;font-size:11.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{padding:10px;color:var(--mute);font-size:13px}
+#tr{position:absolute;z-index:4;top:calc(14px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));display:flex;gap:6px}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--pill);color:#eef0f6;border:1px solid var(--edge);border-radius:999px;font-size:12px;font-weight:600;padding:0 14px;height:34px;cursor:pointer;white-space:nowrap;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.pill:hover{background:var(--pill-h)}
+.pill svg{flex:none}
+.pill[aria-pressed=true],.pill.on{background:#eef0f6;color:#05060c}
+.pill.primary{background:var(--acc);color:#05060c;border-color:transparent}
+.pill.primary:hover{filter:brightness(1.08)}
+.pill.danger{color:#ff9a9a}
+.pill:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.panel{position:absolute;z-index:6;background:var(--glass);border:1px solid var(--edge);border-radius:16px;backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);overflow:auto;overscroll-behavior:contain}
+.drawer{z-index:8;top:calc(60px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));width:360px;max-height:calc(100% - 84px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));padding:18px 18px 16px;background:var(--glass2)}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.dh h3{margin:0;font-size:17px;font-weight:650;letter-spacing:-.015em}
+.drawer h4{margin:18px 0 8px;font-size:12px;font-weight:600;color:var(--mute)}
+.small{font-size:12.5px;color:var(--mute);margin:8px 0 0;line-height:1.5}
+.btns{display:flex;flex-wrap:wrap;gap:7px}
+.x{flex:none;width:34px;height:34px;border-radius:999px;border:1px solid var(--edge);background:var(--pill);color:#ddd;font-size:18px;line-height:1;cursor:pointer}
+.x:hover{background:var(--pill-h)}
+.themes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.th{border:1px solid var(--edge);background:rgba(255,255,255,.03);border-radius:12px;padding:7px;cursor:pointer;text-align:left}
+.th i{display:block;height:34px;border-radius:8px;margin-bottom:6px}
+.th span{font-size:12px;font-weight:500}
+.th.on{border-color:#fff;background:rgba(255,255,255,.08)}
+.colors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.col{display:flex;flex-direction:column;gap:5px;font-size:11.5px;color:#c9cdd8}
+.col input{width:100%;height:32px;border:1px solid var(--edge);border-radius:9px;background:transparent;padding:2px;cursor:pointer}
+.row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;margin:8px 0;font-size:13px;color:#d6d9e2}
+.row input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--acc);height:24px}
+.row output{font-variant-numeric:tabular-nums;color:var(--mute);font-size:12px}
+.chk{display:flex;align-items:center;gap:10px;margin:9px 0;font-size:13px;color:#d6d9e2;cursor:pointer}
+.chk input{width:17px;height:17px;accent-color:var(--acc);margin:0;flex:none}
+.field{display:flex;flex-direction:column;gap:5px;margin:8px 0;font-size:12.5px;color:#c9cdd8}
+.field input{height:38px;border-radius:10px;border:1px solid var(--edge2);background:rgba(0,0,0,.35);padding:0 11px;font-size:16px;outline:none}
+.field input:focus{border-color:#fff}
+.err{color:#ff9a9a;font-size:12.5px;margin:6px 0 0}
+#reader{z-index:5;top:calc(62px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(34px + env(safe-area-inset-bottom,0px));width:min(480px,44vw);padding:18px 24px 28px;touch-action:pan-y}
+.rhead{display:flex;align-items:center;gap:8px}
+.rhead .crumb{flex:1;font-size:12px;color:var(--mute);overflow-wrap:anywhere}
+.rtools{display:flex;gap:6px;flex:none}
+.rtools .pill{height:32px;padding:0 11px}
+#reader h1{margin:12px 0 6px;font-size:26px;line-height:1.12;font-weight:650;letter-spacing:-.022em;overflow-wrap:anywhere}
+.desc{margin:0 0 6px;color:#aab0bf;font-size:14px}
+.aka{margin:0 0 4px;color:var(--mute);font-size:12.5px}
+.md{margin-top:14px;border-top:1px solid var(--edge);padding-top:6px;font-size:15px;line-height:1.65;color:#dde0e8;overflow-wrap:anywhere}
+.md h2{font-size:18px;margin:1.3em 0 .4em;color:#fff;letter-spacing:-.01em;line-height:1.25}
+.md h3{font-size:16px;margin:1.2em 0 .35em;color:#fff;line-height:1.3}
+.md h4{font-size:14.5px;margin:1.1em 0 .3em;color:#fff}
+.md p{margin:.6em 0}
+.md ul,.md ol{margin:.5em 0;padding-left:1.25em}
+.md li{margin:.28em 0}
+.md li::marker{color:#6d7384}
+.md strong{color:#fff;font-weight:600}
+.md code{font:12.5px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:rgba(255,255,255,.06);border:1px solid var(--edge);border-radius:5px;padding:1px 5px}
+.pre{overflow-x:auto;margin:.8em 0;background:rgba(0,0,0,.45);border:1px solid var(--edge);border-radius:10px}
+.pre pre{margin:0;padding:12px 14px;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#d8dbe4;white-space:pre;tab-size:2}
+.pre code{background:none;border:0;padding:0}
+.tbl{overflow-x:auto;margin:.8em 0}
+.md table{border-collapse:collapse;font-size:13.5px;min-width:100%}
+.md th,.md td{border-bottom:1px solid var(--edge);padding:7px 8px;text-align:left;vertical-align:top}
+.md th{color:#fff;font-weight:600}
+.md blockquote{margin:.7em 0;padding:2px 0 2px 12px;border-left:2px solid #4a5060;color:#c3c7d2}
+.md hr{border:0;border-top:1px solid var(--edge);margin:1.2em 0}
+.md a{color:#fff;text-decoration:underline;text-decoration-color:#6d7384;text-underline-offset:3px}
+.md a.wl{text-decoration-style:dotted;text-decoration-color:var(--acc)}
+.md .dead{color:#8a90a0}
+.conn{margin-top:22px;border-top:1px solid var(--edge);padding-top:12px}
+.conn h4{margin:12px 0 6px;font-size:12px;font-weight:600;color:var(--mute)}
+.list{display:flex;flex-wrap:wrap;gap:6px}
+.cn{background:rgba(255,255,255,.05);border:1px solid var(--edge);border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:500;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cn:hover{background:rgba(255,255,255,.11)}
+#ed{width:100%;min-height:52vh;margin-top:12px;border-radius:12px;border:1px solid var(--edge2);background:rgba(0,0,0,.45);padding:12px 14px;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#e8ebf2;resize:vertical;outline:none}
+#ed:focus{border-color:#fff}
+.edbar{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.note{margin-top:18px;padding:12px 14px;border:1px solid var(--edge);border-radius:12px;font-size:13px;color:#c9cdd8;background:rgba(255,255,255,.03)}
+#welcome{z-index:5;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(36px + env(safe-area-inset-bottom,0px));width:min(360px,calc(100vw - 28px));padding:18px 18px 16px;background:var(--glass2)}
+#welcome h2{margin:0 0 6px;font-size:20px;line-height:1.15;font-weight:650;letter-spacing:-.02em}
+#welcome p{margin:0 0 14px;color:#c3c7d2;font-size:13.5px}
+#bl,#br{position:absolute;bottom:calc(11px + env(safe-area-inset-bottom,0px));font-size:11px;color:var(--dim);z-index:2;pointer-events:none}
+#bl{left:calc(14px + env(safe-area-inset-left,0px));font-variant-numeric:tabular-nums;max-width:48vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#br{right:calc(14px + env(safe-area-inset-right,0px));text-align:right;max-width:50vw}
+#toast{position:absolute;left:50%;bottom:calc(48px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#eef0f6;color:#05060c;font-weight:600;font-size:13px;padding:9px 15px;border-radius:999px;z-index:20;max-width:calc(100vw - 32px);text-align:center}
+#ask{position:absolute;inset:0;z-index:30;display:grid;place-items:center;background:rgba(0,0,0,.55);padding:16px}
+#ask .box{width:min(400px,100%);background:var(--glass2);border:1px solid var(--edge2);border-radius:16px;padding:20px}
+#ask p{margin:0 0 16px;font-size:15px;line-height:1.5}
+#ask .btns{justify-content:flex-end}
+#drop{position:absolute;inset:0;z-index:40;display:grid;place-items:center;background:rgba(2,3,10,.72);border:2px dashed rgba(255,255,255,.35);font-size:18px;font-weight:600;pointer-events:none}
+#msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:13.5px;pointer-events:none;text-align:center;padding:0 24px}
+@media (max-width:700px){
+  #tl{width:calc(100vw - 28px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))}
+  .pill .lbl{display:none}
+  #tr .pill{width:38px;height:38px;padding:0}
+  #tr{top:calc(12px + env(safe-area-inset-top,0px))}
+  .brand{max-width:calc(100vw - 210px)}
+  .drawer,#reader{left:0;right:0;bottom:0;top:auto;width:auto;border-radius:20px 20px 0 0;border-bottom:0;padding:16px max(18px,env(safe-area-inset-left,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-right,0px))}
+  #reader{height:min(74%,calc(100% - 120px))}
+  .drawer{max-height:82%}
+  #reader h1{font-size:23px}
+  #br{left:calc(14px + env(safe-area-inset-left,0px));max-width:none;text-align:left;bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+  #bl{max-width:none;right:14px}
+  #welcome{bottom:calc(52px + env(safe-area-inset-bottom,0px))}
+  .kb{display:none}
+}
+</style>
+
+<div id="app">
+  <canvas id="gl" aria-label="Galaxy map of the notes. Drag to spin, pinch or scroll to zoom, click a star to open its note."></canvas>
+  <div id="vig"></div>
+  <div id="labels"></div>
+  <div id="msg">Loading…</div>
+  <header id="tl">
+    <div class="brand"><svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16m-2 0a2 2 0 1 0 4 0a5 5 0 1 0-10 0a8 8 0 1 0 16 0a11 11 0 1 0-22 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><b id="brandName">Vault Blueprint</b><span id="fps" hidden></span></div>
+    <input id="q" type="search" placeholder="Search notes" autocomplete="off" spellcheck="false" aria-label="Search notes">
+    <div id="results" hidden role="listbox" aria-label="Search results"></div>
+  </header>
+  <nav id="tr" aria-label="Tools">
+    <button class="pill" id="vaultBtn" type="button" aria-expanded="false" title="Your vault"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5h6.5l2 2H21V19H3z"/></svg><span class="lbl">Vault</span></button>
+    <button class="pill" id="custBtn" type="button" aria-expanded="false" title="Customize the galaxy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="lbl">Customize</span></button>
+    <button class="pill" id="focusBtn" type="button" aria-pressed="false" title="Focus on the open note (F)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span class="lbl">Focus<span class="kb"> (F)</span></span></button>
+    <button class="pill" id="resetBtn" type="button" title="Reset view (R)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v5h5"/></svg><span class="lbl">Reset</span></button>
+  </nav>
+
+  <aside id="reader" class="panel" hidden aria-live="polite"></aside>
+
+  <section id="vaultPanel" class="panel drawer" hidden aria-label="Your vault">
+    <div class="dh"><h3>Your vault</h3><button class="x" type="button" data-close-drawer aria-label="Close">×</button></div>
+    <p class="small" id="vstatus"></p>
+    <div class="btns" id="vswitch" style="margin-top:10px"></div>
+    <h4>Open your own vault</h4>
+    <div class="btns">
+      <button class="pill" type="button" id="pickDir">Choose a folder</button>
+      <button class="pill" type="button" id="pickZip">Choose a .zip</button>
+      <button class="pill" type="button" id="pickMd">Choose notes</button>
+    </div>
+    <p class="small">Or drop a folder or .zip anywhere on the page. Only .md notes and small code files are read. Nothing is uploaded: your vault stays in this browser.</p>
+    <h4>Start fresh</h4>
+    <div class="btns"><button class="pill primary" type="button" id="useBp">Start from the blueprint</button></div>
+    <p class="small">Copies the blueprint (templates, examples and the note rules) into your vault so you can fill it in.</p>
+    <div id="writeGrp">
+      <h4>Write a note</h4>
+      <form id="newForm" autocomplete="off">
+        <label class="field" for="nFolder">Folder<input id="nFolder" list="folders" placeholder="Projects"></label>
+        <datalist id="folders"></datalist>
+        <label class="field" for="nTitle">Title<input id="nTitle" placeholder="My new note" required></label>
+        <div class="btns"><button class="pill primary" type="submit">Create note</button></div>
+        <p class="err" id="nErr" hidden></p>
+      </form>
+    </div>
+    <p class="small" id="writeHint" hidden>To write notes, start from the blueprint or open your own vault.</p>
+    <h4>Save and use with AI</h4>
+    <div class="btns">
+      <button class="pill" type="button" id="dlMine">Download my vault (.zip)</button>
+      <button class="pill" type="button" id="dlBp">Download the blank blueprint</button>
+      <button class="pill" type="button" id="copyPack">Copy memory pack for AI</button>
+    </div>
+    <p class="small">The memory pack lists every note with its one-line description, plus your About me notes and the note rules. Paste it into a new AI chat so it starts knowing you and asks only for the notes it needs.</p>
+    <div class="btns" style="margin-top:16px"><button class="pill danger" type="button" id="forget">Remove my vault from this browser</button></div>
+    <p class="small">Vault Blueprint by OvrserDev. Works with Obsidian: unzip a download and choose "Open folder as vault".</p>
+  </section>
+
+  <section id="custPanel" class="panel drawer" hidden aria-label="Customize">
+    <div class="dh"><h3>Customize</h3><button class="x" type="button" data-close-drawer aria-label="Close">×</button></div>
+    <h4>Theme</h4>
+    <div class="themes" id="themes"></div>
+    <h4>Colours</h4>
+    <div class="colors" id="colors"></div>
+    <h4>Galaxy</h4>
+    <div id="gSliders"></div>
+    <label class="chk"><input type="checkbox" id="c-twinkle"> Twinkling background stars</label>
+    <h4>Map</h4>
+    <div id="mSliders"></div>
+    <div id="mChecks"></div>
+    <div class="btns" style="margin-top:14px"><button class="pill" type="button" id="surprise">Surprise me</button><button class="pill" type="button" id="resetLook">Reset look</button></div>
+  </section>
+
+  <section id="welcome" class="panel" hidden aria-label="Welcome">
+    <h2>Your notes, as a galaxy</h2>
+    <p>This is the example vault. Every star is a note, every ring a folder, every line a link. Open your own vault or start from the blueprint. Your notes stay in your browser.</p>
+    <div class="btns"><button class="pill primary" type="button" id="wOpen">Open my vault</button><button class="pill" type="button" id="wClose">Explore first</button></div>
+  </section>
+
+  <div id="bl"></div>
+  <div id="br"></div>
+  <div id="toast" hidden role="status"></div>
+  <div id="ask" hidden role="dialog" aria-modal="true" aria-labelledby="askText"><div class="box"><p id="askText"></p><div class="btns"><button class="pill" type="button" id="askNo">Cancel</button><button class="pill primary" type="button" id="askYes">OK</button></div></div></div>
+  <div id="drop" hidden>Drop your vault folder or .zip</div>
+  <input type="file" id="fDir" webkitdirectory directory multiple hidden>
+  <input type="file" id="fZip" accept=".zip,application/zip" hidden>
+  <input type="file" id="fMd" accept=".md,.markdown,text/markdown" multiple hidden>
+</div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TOUCH = matchMedia('(pointer: coarse)').matches;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const store = {get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }};
+
+/* ---------------- looks ---------------- */
+const THEMES = {
+  milky:  {name: 'Milky Way', bg: '#02030a', core: '#ffe3b3', arm: '#a8c8ff', arm2: '#5a78ff', neb: '#ff6fae', note: '#ffffff', link: '#b5ccff'},
+  mono:   {name: 'Mono',      bg: '#000000', core: '#ffffff', arm: '#d9dce3', arm2: '#8f95a1', neb: '#a3a9b5', note: '#ffffff', link: '#ffffff'},
+  nebula: {name: 'Nebula',    bg: '#05020c', core: '#ffd6f3', arm: '#b98cff', arm2: '#5b2cff', neb: '#ff4fd8', note: '#fff1ff', link: '#dcb2ff'},
+  aurora: {name: 'Aurora',    bg: '#010608', core: '#eafff6', arm: '#63ffcf', arm2: '#0096ff', neb: '#2bff9c', note: '#efffff', link: '#94ffe4'},
+  ember:  {name: 'Ember',     bg: '#070302', core: '#fff0c4', arm: '#ffae63', arm2: '#ff4a2b', neb: '#ff7b3a', note: '#fff5ea', link: '#ffc591'},
+  ice:    {name: 'Ice',       bg: '#01040a', core: '#f4fbff', arm: '#c5ecff', arm2: '#6cb4ff', neb: '#7cd3ff', note: '#ffffff', link: '#cdeeff'}
+};
+const COLS = [['core', 'Core'], ['arm', 'Inner arms'], ['arm2', 'Outer arms'], ['neb', 'Nebula'], ['note', 'Notes'], ['link', 'Links']];
+const gDef = () => Object.assign({theme: 'milky', arms: 3, twist: 1, stars: 1, nebula: 1, glow: 1, sky: 1, spin: 1, twinkle: true}, THEMES.milky);
+const MDEF = {link: 1, size: 1, rings: true, beads: true, labels: true, folders: false, code: true, mention: true, fps: false};
+const G = Object.assign(gDef(), store.get('vb-galaxy') || {});
+const M = Object.assign({}, MDEF, store.get('vb-map') || {});
+const GS = [['arms', 'Spiral arms', 1, 6, 1], ['twist', 'Arm twist', 0, 2.5, .1], ['stars', 'Star density', .3, 2, .1], ['nebula', 'Nebula glow', 0, 2, .1], ['glow', 'Core glow', 0, 2, .1], ['sky', 'Background stars', 0, 2, .1], ['spin', 'Spin speed', 0, 3, .25]];
+const MS = [['link', 'Link brightness', 0, 2.5, .1], ['size', 'Note size', .5, 2, .1]];
+const MC = [['rings', 'Orbit rings'], ['beads', 'Moving lights on the rings'], ['labels', 'Folder labels'], ['folders', 'Colour notes by folder'], ['code', 'Show code files'], ['mention', 'Show mentions (notes that name each other)'], ['fps', 'Show frame rate']];
+const hex = h => { const n = parseInt(String(h).slice(1), 16) || 0; return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
+const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+
+/* ---------------- state ---------------- */
+let busy = false, VAULT = null, MODE = 'example', BLUEPRINT = null, BUNDLED = null, MINE_SAVED = false;
+let N = [], L = [], byId = {}, lookup = {}, neigh = {}, rings = [], HOME = null;
+let sel = null, hover = null, focusOn = false, editing = false;
+const reader = $('#reader'), q = $('#q'), results = $('#results');
+
+$('#br').textContent = TOUCH ? 'Drag to spin · pinch to zoom or move · tap a star to open it'
+  : 'Drag to spin any way · right drag to move · scroll to zoom · click a star to open it';
+
+/* ---------------- small UI helpers ---------------- */
+let toastT = 0;
+function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 2800); }
+function ask(text, yes) {
+  return new Promise(res => {
+    $('#askText').textContent = text; $('#askYes').textContent = yes || 'OK'; $('#ask').hidden = false; $('#askYes').focus();
+    const done = v => { $('#ask').hidden = true; $('#askYes').onclick = $('#askNo').onclick = null; res(v); };
+    $('#askYes').onclick = () => done(true); $('#askNo').onclick = () => done(false);
+  });
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+  try { const a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.append(a); a.select(); const ok = document.execCommand('copy'); a.remove(); return ok; } catch (e) { return false; }
+}
+async function download(blob, name) {
+  if (window.claude && window.claude.use) {
+    try { const d = await window.claude.use('downloads'); if (d) { await d.save({filename: name, data: blob}); return; } } catch (e) { toast("The download didn't start. Try again, or download from the public site."); return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+function drawer(which) {
+  for (const [id, btn] of [['vaultPanel', 'vaultBtn'], ['custPanel', 'custBtn']]) {
+    const on = id === which; $('#' + id).hidden = !on; $('#' + btn).setAttribute('aria-expanded', String(on)); $('#' + btn).classList.toggle('on', on);
+  }
+  if (which) { $('#welcome').hidden = true; results.hidden = true; }
+}
+$('#vaultBtn').addEventListener('click', () => { drawer($('#vaultPanel').hidden ? 'vaultPanel' : null); vaultStatus(); });
+$('#custBtn').addEventListener('click', () => drawer($('#custPanel').hidden ? 'custPanel' : null));
+document.addEventListener('click', e => { if (e.target.closest('[data-close-drawer]')) drawer(null); });
+
+/* ---------------- markdown (escaped first, so note text never becomes markup) ---------------- */
+function resolve(t) { t = String(t).trim().toLowerCase().replace(/\.(md|markdown)$/, ''); return lookup[t] || lookup[t.split('/').pop()] || null; }
+function inline(s) {
+  const keep = [], hold = h => '\u0001' + (keep.push(h) - 1) + '\u0002';
+  s = s.replace(/`([^`]+)`/g, (m, c) => hold('<code>' + esc(c) + '</code>'));
+  s = s.replace(/\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]/g, (m, t, a) => {
+    const id = resolve(t), label = esc(a || (id ? byId[id].t : t));
+    return hold(id ? '<a class="wl" href="#' + id + '" data-id="' + id + '">' + label + '</a>' : '<span class="dead">' + label + '</span>');
+  });
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (m, t, u) => hold('<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(t) + '</a>'));
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+\.md)\)/g, (m, t, u) => { const id = resolve(decodeURIComponent(u)); return hold(id ? '<a class="wl" href="#' + id + '" data-id="' + id + '">' + esc(t) + '</a>' : esc(t)); });
+  s = s.replace(/https?:\/\/[^\s<>()"']+[^\s<>()"'.,;:!?]/g, u => hold('<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(u) + '</a>'));
+  s = esc(s);
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,;:!?]|$)/g, '$1<em>$2</em>');
+  s = s.replace(/ {2,}\n/g, '<br>').replace(/\n/g, ' ');
+  return s.replace(/\u0001(\d+)\u0002/g, (m, i) => keep[+i]);
+}
+function md(src) {
+  const lines = src.split('\n'), out = []; let i = 0, para = [], list = null;
+  const flushP = () => { if (para.length) { out.push('<p>' + inline(para.join('\n')) + '</p>'); para = []; } };
+  const flushL = () => { if (list) { out.push('<' + list.t + '>' + list.items.join('') + '</' + list.t + '>'); list = null; } };
+  while (i < lines.length) {
+    const ln = lines[i]; let m;
+    if (/^\s*```/.test(ln)) { flushP(); flushL(); const buf = []; i++; while (i < lines.length && !/^\s*```/.test(lines[i])) buf.push(lines[i++]); i++; out.push('<div class="pre"><pre><code>' + esc(buf.join('\n')) + '</code></pre></div>'); continue; }
+    if ((m = ln.match(/^(#{1,6})\s+(.*)$/))) { flushP(); flushL(); const lv = Math.min(m[1].length + 1, 4); out.push('<h' + lv + '>' + inline(m[2]) + '</h' + lv + '>'); i++; continue; }
+    if (/^\s*\|.*\|\s*$/.test(ln) && i + 1 < lines.length && /^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1])) {
+      flushP(); flushL(); const row = l => l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+      const head = row(ln); i += 2; const rows = []; while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(row(lines[i++]));
+      out.push('<div class="tbl"><table><thead><tr>' + head.map(h => '<th>' + inline(h) + '</th>').join('') + '</tr></thead><tbody>' + rows.map(r => '<tr>' + r.map(c => '<td>' + inline(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>'); continue;
+    }
+    if ((m = ln.match(/^(\s*)([-*+]|\d+[.)])\s+(.*)$/))) {
+      flushP(); const t = /\d/.test(m[2]) ? 'ol' : 'ul'; if (!list || list.t !== t) { flushL(); list = {t, items: []}; }
+      const ind = Math.min(3, Math.floor(m[1].replace(/\t/g, '  ').length / 2));
+      list.items.push('<li' + (ind ? ' style="margin-left:' + (ind * 1.1) + 'em"' : '') + '>' + inline(m[3]) + '</li>'); i++; continue;
+    }
+    if (list && /^\s{2,}\S/.test(ln)) { const k = list.items.length - 1; list.items[k] = list.items[k].replace(/<\/li>$/, ' ' + inline(ln.trim()) + '</li>'); i++; continue; }
+    if ((m = ln.match(/^>\s?(.*)$/))) { flushP(); flushL(); out.push('<blockquote>' + inline(m[1]) + '</blockquote>'); i++; continue; }
+    if (/^\s*(---|\*\*\*)\s*$/.test(ln)) { flushP(); flushL(); out.push('<hr>'); i++; continue; }
+    if (!ln.trim()) { flushP(); flushL(); i++; continue; }
+    flushL(); para.push(ln); i++;
+  }
+  flushP(); flushL(); return out.join('\n');
+}
+const stripFM = t => t.replace(/^---\n[\s\S]*?\n---\n?/, '');
+
+/* ---------------- vault -> graph ---------------- */
+const NOTE_EXT = /\.(md|markdown)$/i, CODE_EXT = /\.(js|mjs|cjs|ts|tsx|jsx|py|sh|lua|luau|css|html|json|ya?ml|toml|sql)$/i;
+function parseFM(t) {
+  const m = t.match(/^---\n([\s\S]*?)\n---/); const d = {}; if (!m) return d;
+  let key = null;
+  for (const line of m[1].split('\n')) {
+    const li = line.match(/^\s*-\s+(.*)$/);
+    if (li && key) { (Array.isArray(d[key]) ? d[key] : (d[key] = [])).push(li[1].trim().replace(/^["']|["']$/g, '')); continue; }
+    const i = line.indexOf(':'); if (i < 1) continue;
+    key = line.slice(0, i).trim(); const v = line.slice(i + 1).trim(); d[key] = v === '' ? [] : v;
+  }
+  for (const k in d) if (typeof d[k] === 'string') d[k] = d[k].replace(/^["']|["']$/g, '');
+  if (typeof d.aliases === 'string') d.aliases = d.aliases.replace(/^\[|\]$/g, '').split(',').map(s => s.trim().replace(/^["']|["']$/g, '')).filter(Boolean);
+  if (typeof d.title !== 'string') delete d.title;
+  if (typeof d.description !== 'string') d.description = '';
+  return d;
+}
+function ringLabel(r) { return r === 'Core' ? 'Home' : r.split('/').pop(); }
+function buildGraph(files) {
+  const nodes = [], used = new Set();
+  for (const f of files) {
+    const isMd = NOTE_EXT.test(f.path), parts = f.path.split('/'), fname = parts[parts.length - 1], dirs = parts.slice(0, -1);
+    const stem = isMd ? fname.replace(NOTE_EXT, '') : fname;
+    const r = !dirs.length ? 'Core' : (!isMd && dirs.length >= 2 ? dirs[0] + '/' + dirs[1] : dirs[0]);
+    const F = isMd ? parseFM(f.text) : {}, al = F.aliases || [];
+    let t = F.title || stem;
+    if (isMd && !F.title && /^[a-z0-9-]+$/.test(stem)) t = (al[0] && /[A-Z]/.test(al[0])) ? al[0] : stem.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase());
+    let id = slug(f.path.replace(NOTE_EXT, '')) || 'note'; while (used.has(id)) id += '-x'; used.add(id);
+    nodes.push({id, t, stem, r, k: isMd ? 'md' : 'code', d: isMd ? F.description : 'Code file, ' + (f.text.split('\n').length) + ' lines', al, p: f.path, c: f.text});
+  }
+  let home = nodes.find(n => n.r === 'Core' && n.k === 'md' && /^(home|index|readme|read me|start here)$/i.test(n.stem));
+  if (!home) {
+    const groups = {}; nodes.filter(n => n.k === 'md').forEach(n => (groups[n.r] = groups[n.r] || []).push(n));
+    let c = '# Home\n\nThis page is made automatically from your folders. Add a note called Home to write your own.\n';
+    for (const r of Object.keys(groups).sort()) c += '\n## ' + ringLabel(r) + '\n' + groups[r].map(n => '- [[' + n.stem + ']]').join('\n') + '\n';
+    let id = 'home'; while (used.has(id)) id += '-x';
+    home = {id, t: 'Home', stem: 'home', r: 'Core', k: 'md', d: 'Made automatically: every note in the vault.', al: [], p: '(made automatically)', c, virtual: true};
+    nodes.unshift(home);
+  }
+  const lk = {};
+  for (const n of nodes) if (n.k === 'md') {
+    for (const k of [n.stem.toLowerCase(), n.t.toLowerCase(), n.p.replace(NOTE_EXT, '').toLowerCase(), ...n.al.map(a => a.toLowerCase())]) if (!lk[k]) lk[k] = n.id;
+  }
+  const links = new Map();
+  const add = (a, b, t) => { if (a === b) return; const k = a < b ? a + '|' + b : b + '|' + a; const o = links.get(k); if (!o || (t === 'link' && o !== 'link')) links.set(k, t); };
+  const res = t => { t = t.trim().toLowerCase().replace(NOTE_EXT, ''); return lk[t] || lk[t.split('/').pop()]; };
+  for (const n of nodes) if (n.k === 'md') {
+    const body = n.c.replace(/```[\s\S]*?```/g, '');
+    for (const m of body.matchAll(/\[\[([^\]|#]+)/g)) { const t = res(m[1]); if (t) add(n.id, t, 'link'); }
+    for (const m of body.matchAll(/\]\(([^)\s]+\.md)\)/g)) { const t = res(decodeURIComponent(m[1])); if (t) add(n.id, t, 'link'); }
+  }
+  const mdNodes = nodes.filter(n => n.k === 'md' && n.r !== 'Core');
+  if (mdNodes.length <= 450) {
+    const names = [];
+    for (const n of mdNodes) for (const nm of new Set([n.t, ...n.al])) { if (nm.length >= 8 && (/\s/.test(nm) || !/^[a-z0-9-]+$/.test(nm))) names.push([nm.toLowerCase(), new RegExp('(^|[^\\w-])' + nm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\w-])', 'i'), n.id]); }
+    for (const n of mdNodes) { const low = n.c.toLowerCase(); for (const [nm, rx, id] of names) if (id !== n.id && low.includes(nm) && rx.test(n.c)) add(n.id, id, 'mention'); }
+  }
+  const code = nodes.filter(n => n.k === 'code');
+  if (code.length && code.length <= 400) {
+    const count = {}; code.forEach(c => count[c.stem] = (count[c.stem] || 0) + 1);
+    const rx = c => c.rx || (c.rx = new RegExp('(^|[^\\w.])' + c.stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?!\\w)'));
+    for (const a of code) for (const b of code) if (a !== b && a.r === b.r && a.c.includes(b.stem) && rx(b).test(a.c)) add(a.id, b.id, 'code');
+    for (const n of nodes) if (n.k === 'md') for (const b of code) if (count[b.stem] === 1 && n.c.includes(b.stem) && rx(b).test(n.c)) add(n.id, b.id, 'code');
+    code.forEach(c => delete c.rx);
+  }
+  // ring order: home group in the middle, small folders inside, big ones outside, code last
+  const cnt = {}; nodes.forEach(n => cnt[n.r] = (cnt[n.r] || 0) + 1);
+  const isCode = r => nodes.every(n => n.r !== r || n.k === 'code');
+  const order = ['Core', ...Object.keys(cnt).filter(r => r !== 'Core').sort((a, b) => (isCode(a) - isCode(b)) || cnt[a] - cnt[b] || a.localeCompare(b))];
+  return {nodes, links: [...links].map(([k, t]) => { const [a, b] = k.split('|'); return {a, b, t}; }), home: home.id, order, lookup: lk};
+}
+
+/* ---------------- storage (IndexedDB, this browser only) ---------------- */
+function idb() { return new Promise((res, rej) => { const r = indexedDB.open('vault-blueprint', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function dbGet(k) { try { const d = await idb(); return await new Promise((res, rej) => { const t = d.transaction('kv').objectStore('kv').get(k); t.onsuccess = () => res(t.result || null); t.onerror = () => rej(t.error); }); } catch (e) { return null; } }
+async function dbSet(k, v) { try { const d = await idb(); await new Promise((res, rej) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); return true; } catch (e) { return false; } }
+async function dbDel(k) { try { const d = await idb(); await new Promise((res, rej) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').delete(k); t.oncomplete = res; t.onerror = () => rej(t.error); }); return true; } catch (e) { return false; } }
+async function saveMine() {
+  const ok = await dbSet('mine', {name: VAULT.name, files: VAULT.files, saved: Date.now()});
+  MINE_SAVED = ok; if (!ok) toast("Couldn't save in this browser. Download your vault so you don't lose changes.");
+  return ok;
+}
+
+/* ---------------- zip read / write ---------------- */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u) { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(files, folder) {
+  const te = new TextEncoder(), parts = [], central = []; let off = 0;
+  for (const f of files) {
+    const name = te.encode((folder ? folder + '/' : '') + f.path), data = te.encode(f.text), crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(12, 0x21, true);
+    h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true);
+    parts.push(h, name, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(14, 0x21, true);
+    c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+    central.push(c, name); off += 30 + name.length + data.length;
+  }
+  const size = central.reduce((s, x) => s + x.byteLength, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...central, e], {type: 'application/zip'});
+}
+async function readZip(buf) {
+  const dv = new DataView(buf), u8 = new Uint8Array(buf), td = new TextDecoder(); let e = -1;
+  for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error('That file is not a .zip.');
+  const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true); const ents = [];
+  for (let k = 0; k < n && k < 8000; k++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), usize = dv.getUint32(p + 24, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lho = dv.getUint32(p + 42, true);
+    const path = td.decode(u8.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
+    if (path.endsWith('/') || !keepPath(path) || !sizeOk(path, usize) || (method !== 0 && method !== 8)) continue;
+    const ln = dv.getUint16(lho + 26, true), lx = dv.getUint16(lho + 28, true);
+    ents.push({path, method, data: u8.subarray(lho + 30 + ln + lx, lho + 30 + ln + lx + csize)});
+  }
+  if (ents.some(x => x.method === 8) && typeof DecompressionStream === 'undefined') throw new Error("This browser can't open .zip files. Unzip it and choose the folder instead.");
+  const inflate = async data => {
+    const ds = new DecompressionStream('deflate-raw'), w = ds.writable.getWriter(); w.write(data).catch(() => {}); w.close().catch(() => {});
+    const rd = ds.readable.getReader(), ch = []; let len = 0;
+    for (;;) { const {done, value} = await rd.read(); if (done) break; ch.push(value); len += value.length; }
+    const outb = new Uint8Array(len); let o = 0; for (const c of ch) { outb.set(c, o); o += c.length; } return outb;
+  };
+  busy = true;
+  try { return await Promise.all(ents.map(async x => ({path: x.path, text: td.decode(x.method === 8 ? await inflate(x.data) : x.data)}))); }
+  finally { busy = false; }
+}
+
+/* ---------------- import ---------------- */
+function keepPath(p) { const s = p.split('/'); if (s.some(x => !x || x.startsWith('.') || x === 'node_modules' || x === '__MACOSX')) return false; return NOTE_EXT.test(p) || CODE_EXT.test(p); }
+function sizeOk(p, size) { return NOTE_EXT.test(p) ? size <= 800000 : /\.json$/i.test(p) ? size <= 60000 : size <= 300000; }
+function normalize(list, name) {
+  list = list.filter(f => keepPath(f.path)).map(f => ({path: f.path.replace(/\\/g, '/'), text: f.text.replace(/\r\n/g, '\n')}));
+  const tops = new Set(list.map(f => f.path.split('/')[0]));
+  if (tops.size === 1 && list.every(f => f.path.includes('/'))) { name = [...tops][0]; list = list.map(f => ({path: f.path.slice(name.length + 1), text: f.text})); }
+  list.sort((a, b) => a.path.localeCompare(b.path));
+  return {name: name || 'My vault', files: list.slice(0, 5000)};
+}
+async function filesToVault(items, name) {
+  const out = []; toast('Reading your notes…');
+  for (const {path, file} of items) { if (!keepPath(path) || !sizeOk(path, file.size)) continue; try { out.push({path, text: await file.text()}); } catch (e) {} }
+  return normalize(out, name);
+}
+async function takeVault(v) {
+  if (!v.files.some(f => NOTE_EXT.test(f.path))) { toast('No .md notes found there. Pick the folder that holds your notes.'); return; }
+  if (MINE_SAVED && !(await ask('Replace the vault saved in this browser with "' + v.name + '"? Download it first if you want to keep it.', 'Replace'))) return;
+  MODE = 'mine'; setVault(v); await saveMine(); drawer(null);
+  toast('Opened "' + v.name + '": ' + N.filter(n => n.k === 'md' && !n.virtual).length + ' notes');
+}
+$('#pickDir').addEventListener('click', () => $('#fDir').click());
+$('#pickZip').addEventListener('click', () => $('#fZip').click());
+$('#pickMd').addEventListener('click', () => $('#fMd').click());
+$('#fDir').addEventListener('change', async e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) takeVault(await filesToVault(fs.map(f => ({path: f.webkitRelativePath || f.name, file: f})), 'My vault')); });
+$('#fMd').addEventListener('change', async e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) takeVault(await filesToVault(fs.map(f => ({path: f.name, file: f})), 'My vault')); });
+$('#fZip').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (f) openZip(f); });
+async function openZip(f) {
+  toast('Opening ' + f.name + '…');
+  try { takeVault(normalize(await readZip(await f.arrayBuffer()), f.name.replace(/\.zip$/i, ''))); }
+  catch (er) { toast(er.message || "Couldn't open that .zip."); }
+}
+let dragN = 0;
+addEventListener('dragenter', e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) { dragN++; $('#drop').hidden = false; } });
+addEventListener('dragleave', () => { if (--dragN <= 0) { dragN = 0; $('#drop').hidden = true; } });
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', async e => {
+  e.preventDefault(); dragN = 0; $('#drop').hidden = true;
+  const dt = e.dataTransfer; if (!dt) return;
+  const entries = [...dt.items || []].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+  const files = [...dt.files];
+  if (files.length === 1 && /\.zip$/i.test(files[0].name)) return openZip(files[0]);
+  const out = [];
+  const walk = async (en, base) => {
+    if (out.length > 6000) return;
+    if (en.isFile) { const f = await new Promise((res, rej) => en.file(res, rej)); out.push({path: base + f.name, file: f}); }
+    else if (en.isDirectory) { const r = en.createReader(); let b; do { b = await new Promise((res, rej) => r.readEntries(res, rej)); for (const x of b) await walk(x, base + en.name + '/'); } while (b.length); }
+  };
+  try {
+    if (entries.length) for (const en of entries) await walk(en, '');
+    else files.forEach(f => out.push({path: f.name, file: f}));
+    if (out.length) takeVault(await filesToVault(out, entries.length === 1 && entries[0].isDirectory ? entries[0].name : 'My vault'));
+  } catch (er) { toast("Couldn't read what you dropped. Try Choose a folder instead."); }
+});
+
+/* ---------------- vault panel actions ---------------- */
+function vaultStatus() {
+  const s = $('#vstatus'), sw = $('#vswitch'); sw.innerHTML = '';
+  const btn = (t, f) => { const b = document.createElement('button'); b.className = 'pill'; b.type = 'button'; b.textContent = t; b.onclick = f; sw.append(b); };
+  if (MODE === 'example') {
+    s.textContent = 'You are looking at the example vault: the blueprint with sample notes.';
+    if (MINE_SAVED) btn('Back to my vault', async () => { const m = await dbGet('mine'); if (m) { MODE = 'mine'; setVault(m); vaultStatus(); } });
+    else if (BUNDLED) btn('Back to ' + BUNDLED.name, () => { MODE = 'mine'; setVault(BUNDLED); vaultStatus(); });
+  } else {
+    s.textContent = '"' + VAULT.name + '" · ' + N.filter(n => n.k === 'md' && !n.virtual).length + ' notes · ' + (MINE_SAVED ? 'saved in this browser' : 'built into this page; changes save in this browser');
+    btn('Show the example vault', () => { MODE = 'example'; setVault(BLUEPRINT); vaultStatus(); });
+  }
+  $('#writeGrp').hidden = MODE !== 'mine'; $('#writeHint').hidden = MODE === 'mine';
+  $('#dlMine').disabled = MODE !== 'mine'; $('#forget').hidden = !MINE_SAVED;
+  const fl = $('#folders'); fl.innerHTML = '';
+  [...new Set(N.filter(n => n.k === 'md' && !n.virtual && n.p.includes('/')).map(n => n.p.split('/').slice(0, -1).join('/')))].sort().forEach(f => { const o = document.createElement('option'); o.value = f; fl.append(o); });
+}
+$('#useBp').addEventListener('click', async () => {
+  if (MINE_SAVED && !(await ask('Start over from the blueprint? This replaces the vault saved in this browser. Download it first if you want to keep it.', 'Start over'))) return;
+  MODE = 'mine'; setVault({name: 'My vault', files: BLUEPRINT.files.map(f => ({...f}))}); await saveMine(); vaultStatus(); drawer(null);
+  toast('Your own copy of the blueprint is ready. Open About me → Profile to start.');
+});
+$('#dlMine').addEventListener('click', () => { if (MODE === 'mine') download(makeZip(VAULT.files, slug(VAULT.name) || 'my-vault'), (slug(VAULT.name) || 'my-vault') + '.zip'); });
+$('#dlBp').addEventListener('click', () => download(makeZip(BLUEPRINT.files, 'Vault Blueprint'), 'vault-blueprint.zip'));
+$('#copyPack').addEventListener('click', async () => { toast(await copyText(memoryPack()) ? 'Memory pack copied. Paste it into a new AI chat.' : "Couldn't copy here. Try again or use another browser."); });
+$('#forget').addEventListener('click', async () => {
+  if (!(await ask('Remove your vault from this browser? This can’t be undone. Download it first if you want to keep it.', 'Remove'))) return;
+  await dbDel('mine'); MINE_SAVED = false;
+  if (BUNDLED) { MODE = 'mine'; setVault(BUNDLED); } else { MODE = 'example'; setVault(BLUEPRINT); }
+  vaultStatus(); toast('Removed from this browser.');
+});
+function memoryPack() {
+  const notes = N.filter(n => n.k === 'md' && !n.virtual).sort((a, b) => a.p.localeCompare(b.p));
+  const core = notes.filter(n => /^about( me)?$/i.test(n.r) || /^(profile|preferences|note rules|note-rules)$/i.test(n.stem));
+  let s = '# Memory pack: ' + VAULT.name + '\nRead this first. It lists every note in my vault with a one-line description. Ask me for any note you need by its path and I will paste it. Follow my Preferences.\n\n## All notes\n';
+  s += notes.map(n => '- ' + n.p + (n.d ? ': ' + n.d : '')).join('\n') + '\n';
+  for (const n of core) s += '\n## ' + n.p + '\n' + stripFM(n.c).trim() + '\n';
+  return s;
+}
+$('#newForm').addEventListener('submit', async e => {
+  e.preventDefault(); const err = $('#nErr'); err.hidden = true;
+  const clean = s => s.replace(/[\\:*?"<>|#^[\]]/g, '').trim();
+  const folder = $('#nFolder').value.split('/').map(clean).filter(Boolean).join('/'), title = clean($('#nTitle').value.replace(/\//g, '-'));
+  if (!title) { err.textContent = 'Give the note a title.'; err.hidden = false; return; }
+  const path = (folder ? folder + '/' : '') + title + '.md';
+  if (VAULT.files.some(f => f.path.toLowerCase() === path.toLowerCase())) { err.textContent = 'A note called "' + title + '" is already in that folder.'; err.hidden = false; return; }
+  VAULT.files.push({path, text: '---\nname: ' + slug(title) + '\ndescription: \naliases: []\n---\n# ' + title + '\n\n- \n'});
+  setVault(VAULT, true); await saveMine(); $('#nTitle').value = ''; drawer(null);
+  const n = N.find(x => x.p === path); if (n) { open(n.id, {fly: true}); startEdit(); }
+});
+
+/* ---------------- reader ---------------- */
+function crumbOf(n) { return n.k === 'code' ? 'Code · ' + n.p : n.virtual ? 'Made automatically' : n.p.replace(NOTE_EXT, '').split('/').slice(0, -1).join(' / ') || VAULT.name; }
+function open(id, opts = {}) {
+  const n = byId[id]; if (!n) return;
+  sel = id; hover = null; editing = false;
+  try { history.replaceState(null, '', '#' + id); } catch (e) {}
+  const p = [];
+  p.push('<div class="rhead"><div class="crumb">' + esc(crumbOf(n)) + '</div><div class="rtools">' +
+    '<button class="pill" type="button" data-copy title="Copy this note for an AI chat">Copy for AI</button>' +
+    (MODE === 'mine' && !n.virtual ? '<button class="pill" type="button" data-edit>Edit</button>' : '') +
+    '<button class="x" type="button" data-close aria-label="Close note">×</button></div></div>');
+  p.push('<h1>' + esc(n.t) + '</h1>');
+  if (n.d) p.push('<p class="desc">' + esc(n.d) + '</p>');
+  const aka = n.al.filter(a => a.toLowerCase() !== n.t.toLowerCase()); if (aka.length) p.push('<p class="aka">Also called: ' + esc(aka.join(', ')) + '</p>');
+  p.push('<div id="rbody">' + bodyHTML(n) + '</div>');
+  const groups = {link: [], mention: [], code: []};
+  (neigh[id] || new Map()).forEach((t, o) => { if (visibleNode(byId[o]) && (t !== 'mention' || M.mention)) groups[t].push(byId[o]); });
+  const titles = {link: 'Linked notes', mention: 'Mentions', code: n.k === 'code' ? 'Uses or is used by' : 'Code it talks about'};
+  let conn = '';
+  for (const t of ['link', 'mention', 'code']) {
+    if (!groups[t].length) continue; groups[t].sort((a, b) => a.t.localeCompare(b.t));
+    conn += '<h4>' + titles[t] + ' (' + groups[t].length + ')</h4><div class="list">' + groups[t].map(o => '<button class="cn" type="button" data-id="' + o.id + '" title="' + esc(o.p) + '">' + esc(o.t) + '</button>').join('') + '</div>';
+  }
+  if (conn) p.push('<div class="conn">' + conn + '</div>');
+  if (MODE === 'example') p.push('<div class="note">This is the example vault. To write your own, open <b>Vault</b> and choose <b>Start from the blueprint</b>.</div>');
+  reader.innerHTML = p.join(''); reader.hidden = false; reader.scrollTop = 0;
+  $('#welcome').hidden = true;
+  if (opts.fly || focusOn) flyTo(id); else reveal(id);
+  style();
+}
+function bodyHTML(n) {
+  if (n.k === 'code') return '<div class="md"><div class="pre"><pre><code>' + esc(n.c) + '</code></pre></div></div>';
+  let src = stripFM(n.c).replace(/^\s+/, ''); const h = src.match(/^#\s+(.+)\n/);
+  if (h && h[1].trim().toLowerCase() === n.t.toLowerCase()) src = src.slice(h[0].length);
+  return '<div class="md">' + md(src) + '</div>';
+}
+function startEdit() {
+  const n = byId[sel]; if (!n || MODE !== 'mine' || n.virtual) return;
+  editing = true;
+  $('#rbody').innerHTML = '<textarea id="ed" spellcheck="true" aria-label="Note text"></textarea><div class="edbar"><button class="pill primary" type="button" data-save>Save</button><button class="pill" type="button" data-cancel>Cancel</button><button class="pill danger" type="button" data-del>Delete note</button></div><p class="small">Markdown. Link notes with [[Note name]]. Keep the lines between --- at the top: they hold the description an AI reads first.</p>';
+  const ed = $('#ed'); ed.value = n.c; ed.focus(); ed.setSelectionRange(ed.value.length, ed.value.length);
+  ed.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); saveEdit(); } });
+}
+async function saveEdit() {
+  const n = byId[sel], ed = $('#ed'); if (!n || !ed) return;
+  const f = VAULT.files.find(x => x.path === n.p); if (f) f.text = ed.value;
+  const id = sel; setVault(VAULT, true); await saveMine(); open(id); toast('Saved');
+}
+async function deleteNote() {
+  const n = byId[sel]; if (!n) return;
+  if (!(await ask('Delete "' + n.t + '"? This can’t be undone.', 'Delete'))) return;
+  VAULT.files = VAULT.files.filter(x => x.path !== n.p); closeNote(); setVault(VAULT, true); await saveMine(); toast('Deleted');
+}
+function closeNote() {
+  sel = null; focusOn = false; editing = false; reader.hidden = true; $('#focusBtn').setAttribute('aria-pressed', 'false');
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  style();
+}
+reader.addEventListener('click', async e => {
+  const t = e.target;
+  if (t.closest('[data-close]')) { if (editing && !(await ask('Close without saving your changes?', 'Close'))) return; closeNote(); return; }
+  if (t.closest('[data-edit]')) return startEdit();
+  if (t.closest('[data-save]')) return saveEdit();
+  if (t.closest('[data-cancel]')) return open(sel);
+  if (t.closest('[data-del]')) return deleteNote();
+  if (t.closest('[data-copy]')) { const n = byId[sel]; toast(await copyText('# ' + n.t + '\n(from my vault: ' + n.p + ')\n\n' + n.c) ? 'Copied. Paste it into your AI chat.' : "Couldn't copy here."); return; }
+  const a = t.closest('[data-id]'); if (a) { e.preventDefault(); open(a.dataset.id); }
+});
+
+/* ---------------- search ---------------- */
+let hits = [], cursor = -1;
+function search() {
+  const s = q.value.trim().toLowerCase(); results.innerHTML = ''; hits = [];
+  if (!s) {
+    for (const r of rings.map(x => x.name)) {
+      const list = N.filter(n => n.r === r && n.k === 'md').sort((a, b) => a.t.localeCompare(b.t)); if (!list.length) continue;
+      const h = document.createElement('h4'); h.textContent = r === 'Core' ? 'Start here' : ringLabel(r); results.append(h); list.forEach(n => addHit(n, ''));
+    }
+  } else {
+    const sc = n => { const t = n.t.toLowerCase(); if (t.startsWith(s)) return 0; if (t.includes(s)) return 1; if (n.al.some(a => a.toLowerCase().includes(s))) return 2; if (n.p.toLowerCase().includes(s)) return 3; if (n.c.toLowerCase().includes(s)) return 4; return 9; };
+    N.filter(visibleNode).map(n => [sc(n), n]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || a[1].t.localeCompare(b[1].t)).slice(0, 60).forEach(([v, n]) => addHit(n, v === 4 ? 'mentions “' + q.value.trim() + '”' : ''));
+    if (!hits.length) { const d = document.createElement('div'); d.className = 'empty'; d.textContent = 'No notes match “' + q.value.trim() + '”. Try a shorter word.'; results.append(d); }
+  }
+  cursor = -1; results.hidden = false; drawer(null);
+}
+function addHit(n, extra) {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'res'; b.setAttribute('role', 'option');
+  const t = document.createElement('b'); t.textContent = n.t; const m = document.createElement('span'); m.textContent = (n.k === 'code' ? 'Code · ' : '') + ringLabel(n.r) + (extra ? ' · ' + extra : '');
+  b.append(t, m); b.addEventListener('click', () => { open(n.id, {fly: true}); results.hidden = true; q.blur(); }); results.append(b); hits.push(b);
+}
+q.addEventListener('focus', search); q.addEventListener('input', search);
+q.addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!hits.length) return; cursor = (cursor + (e.key === 'ArrowDown' ? 1 : -1) + hits.length) % hits.length; hits.forEach((h, i) => h.classList.toggle('on', i === cursor)); hits[cursor].scrollIntoView({block: 'nearest'}); }
+  else if (e.key === 'Enter') { const h = hits[Math.max(0, cursor)]; if (h) h.click(); }
+  else if (e.key === 'Escape') { results.hidden = true; q.blur(); }
+});
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#tl')) results.hidden = true; });
+
+/* ---------------- customize panel ---------------- */
+function saveLook() { store.set('vb-galaxy', G); store.set('vb-map', M); }
+function sliderRow(box, obj, [k, label, min, max, step], onChange) {
+  const l = document.createElement('label'); l.className = 'row'; l.htmlFor = 's-' + k;
+  const o = document.createElement('output'); const i = document.createElement('input');
+  Object.assign(i, {type: 'range', id: 's-' + k, min, max, step, value: obj[k]});
+  const fmt = () => o.textContent = k === 'arms' ? String(obj[k]) : Number(obj[k]).toFixed(step < .2 ? 1 : 2) + '×';
+  i.addEventListener('input', () => { obj[k] = +i.value; fmt(); saveLook(); onChange(k); });
+  l.append(document.createTextNode(label), o, i); fmt(); box.append(l); return i;
+}
+function buildCust() {
+  const th = $('#themes'); th.innerHTML = '';
+  for (const [k, t] of Object.entries(THEMES)) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'th' + (G.theme === k ? ' on' : ''); b.dataset.k = k;
+    const i = document.createElement('i'); i.style.background = 'radial-gradient(circle at 50% 50%,' + t.core + ' 0 9%,' + t.arm + ' 26%,' + t.arm2 + ' 52%,' + t.bg + ' 78%),' + t.bg;
+    const s = document.createElement('span'); s.textContent = t.name; b.append(i, s);
+    b.onclick = () => { Object.assign(G, THEMES[k], {theme: k}); saveLook(); buildCust(); galaxyChanged(); }; th.append(b);
+  }
+  const cs = $('#colors'); cs.innerHTML = '';
+  for (const [k, label] of COLS) {
+    const l = document.createElement('label'); l.className = 'col'; const i = document.createElement('input'); i.type = 'color'; i.value = G[k]; i.setAttribute('aria-label', label + ' colour');
+    i.addEventListener('input', () => { G[k] = i.value; G.theme = 'custom'; document.querySelectorAll('.th').forEach(x => x.classList.remove('on')); saveLook(); galaxyChanged(k); });
+    l.append(document.createTextNode(label), i); cs.append(l);
+  }
+  const gs = $('#gSliders'); gs.innerHTML = ''; GS.forEach(d => sliderRow(gs, G, d, k => galaxyChanged(k)));
+  const ms = $('#mSliders'); ms.innerHTML = ''; MS.forEach(d => sliderRow(ms, M, d, () => style()));
+  const mc = $('#mChecks'); mc.innerHTML = '';
+  for (const [k, label] of MC) {
+    const l = document.createElement('label'); l.className = 'chk'; const i = document.createElement('input'); i.type = 'checkbox'; i.checked = !!M[k];
+    i.addEventListener('change', () => { M[k] = i.checked; saveLook(); if (k === 'fps') $('#fps').hidden = !M.fps; style(); stats(); if (sel && !visibleNode(byId[sel])) closeNote(); });
+    l.append(i, document.createTextNode(label)); mc.append(l);
+  }
+  $('#c-twinkle').checked = !!G.twinkle;
+  document.documentElement.style.setProperty('--acc', G.arm);
+}
+$('#c-twinkle').addEventListener('change', e => { G.twinkle = e.target.checked; saveLook(); });
+$('#resetLook').addEventListener('click', () => { Object.assign(G, gDef()); Object.assign(M, MDEF); saveLook(); buildCust(); galaxyChanged(); style(); stats(); $('#fps').hidden = true; });
+$('#surprise').addEventListener('click', () => {
+  const r = Math.random, h = () => '#' + [0, 0, 0].map(() => Math.floor(90 + r() * 165).toString(16).padStart(2, '0')).join('');
+  const keys = Object.keys(THEMES).filter(k => k !== 'mono'), base = THEMES[keys[Math.floor(r() * keys.length)]];
+  Object.assign(G, base, {theme: 'custom', neb: h(), arm2: h(), arms: 2 + Math.floor(r() * 4), twist: +(0.4 + r() * 1.6).toFixed(1), nebula: +(0.6 + r() * 1.2).toFixed(1)});
+  saveLook(); buildCust(); galaxyChanged();
+});
+let galT = 0;
+function galaxyChanged(k) {
+  document.documentElement.style.setProperty('--acc', G.arm);
+  if (k === 'spin' || k === 'glow') return;
+  clearTimeout(galT); galT = setTimeout(() => { if (gl) { genGalaxy(); genSky(); style(); } }, 60);
+}
+
+/* ---------------- stats ---------------- */
+function visibleNode(n) { return !!n && (n.k !== 'code' || M.code); }
+function visibleLink(l) { return visibleNode(byId[l.a]) && visibleNode(byId[l.b]) && (l.t !== 'mention' || M.mention); }
+function stats() {
+  const md = N.filter(n => n.k === 'md' && !n.virtual).length, cf = N.filter(n => n.k === 'code').length;
+  const rc = rings.filter(r => r.i && (!r.code || M.code)).length, lc = L.filter(visibleLink).length;
+  $('#bl').textContent = (MODE === 'example' ? 'Example vault' : VAULT.name) + ' · ' + md + ' notes' + (cf && M.code ? ' · ' + cf + ' code files' : '') + ' · ' + rc + ' rings · ' + lc.toLocaleString() + ' links';
+  $('#brandName').textContent = MODE === 'example' ? 'Vault Blueprint' : VAULT.name;
+}
+
+/* ================= WebGL galaxy ================= */
+const canvas = $('#gl');
+let gl = null, PR = {}, BUF = {}, maxPt = 256;
+const BASE = {link: .26, mention: .13, code: .12};
+const W = {w: 1, h: 1}, FOV = 50 * Math.PI / 180, NEAR = 1, FAR = 12000;
+const cam = {x: 0, y: 0, z: 1000}; let dist0 = 1000, fly = null, qFrom = null, Rg = 300;
+let Gq = [0, 0, 0, 1], Q0 = [0, 0, 0, 1], uScale = 1, hovEl = null, selEl = null, labelOrder = [], PRATIO = 1;
+let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+let gseed = 7; const grnd = () => (gseed = gseed * 16807 % 2147483647) / 2147483647;
+const gauss = () => { let u = 0, v = 0; while (!u) u = grnd(); while (!v) v = grnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+
+const qAxis = (x, y, z, a) => { const l = Math.hypot(x, y, z) || 1, s = Math.sin(a / 2) / l; return [x * s, y * s, z * s, Math.cos(a / 2)]; };
+const qMul = (a, b) => [a[0] * b[3] + a[3] * b[0] + a[1] * b[2] - a[2] * b[1], a[1] * b[3] + a[3] * b[1] + a[2] * b[0] - a[0] * b[2], a[2] * b[3] + a[3] * b[2] + a[0] * b[1] - a[1] * b[0], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
+const qNorm = q => { const l = Math.hypot(...q) || 1; return q.map(v => v / l); };
+function qSlerp(a, b, t) { let d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3], bb = b; if (d < 0) { d = -d; bb = b.map(v => -v); } if (d > .9995) return qNorm(a.map((v, i) => v + (bb[i] - v) * t)); const th = Math.acos(d), s = Math.sin(th); return a.map((v, i) => v * Math.sin((1 - t) * th) / s + bb[i] * Math.sin(t * th) / s); }
+function qRot(q, v) { const [x, y, z, w] = q, [vx, vy, vz] = v; const ix = w * vx + y * vz - z * vy, iy = w * vy + z * vx - x * vz, iz = w * vz + x * vy - y * vx, iw = -x * vx - y * vy - z * vz; return [ix * w + iw * -x + iy * -z - iz * -y, iy * w + iw * -y + iz * -x - ix * -z, iz * w + iw * -z + ix * -y - iy * -x]; }
+function rotMat(tr) { const [x, y, z, w] = Gq, x2 = x + x, y2 = y + y, z2 = z + z, xx = x * x2, xy = x * y2, xz = x * z2, yy = y * y2, yz = y * z2, zz = z * z2, wx = w * x2, wy = w * y2, wz = w * z2; return new Float32Array([1 - (yy + zz), xy + wz, xz - wy, 0, xy - wz, 1 - (xx + zz), yz + wx, 0, xz + wy, yz - wx, 1 - (xx + yy), 0, tr ? -cam.x : 0, tr ? -cam.y : 0, tr ? -cam.z : 0, 1]); }
+function pMat() { const f = 1 / Math.tan(FOV / 2), a = W.w / W.h; return new Float32Array([f / a, 0, 0, 0, 0, f, 0, 0, 0, 0, (FAR + NEAR) / (NEAR - FAR), -1, 0, 0, 2 * FAR * NEAR / (NEAR - FAR), 0]); }
+function toScreen(p) { const r = qRot(Gq, p), vx = r[0] - cam.x, vy = r[1] - cam.y, vz = r[2] - cam.z; if (vz > -NEAR) return [0, 0, 2]; const f = 1 / Math.tan(FOV / 2), a = W.w / W.h; return [(f / a * vx / -vz + 1) / 2 * W.w, (1 - f * vy / -vz) / 2 * W.h, 0]; }
+
+const VS_PT = 'attribute vec3 aPos;attribute float aSize;attribute vec3 aCol;attribute float aAlpha;uniform mat4 uMV,uP;uniform float uScale,uMax,uDim;varying vec3 vC;varying float vA;' +
+  'void main(){vC=aCol;vA=aAlpha*uDim;vec4 mv=uMV*vec4(aPos,1.0);gl_PointSize=min(aSize*uScale/max(1.0,-mv.z),uMax);gl_Position=uP*mv;}';
+const FS_PT = 'precision mediump float;varying vec3 vC;varying float vA;void main(){vec2 p=gl_PointCoord*2.0-1.0;float d=dot(p,p);if(d>1.0)discard;' +
+  'float core=smoothstep(0.075,0.0,d);float halo=exp(-d*7.0)*0.55*(1.0-d);gl_FragColor=vec4(vC,(core+halo)*vA);}';
+const FS_DUST = 'precision mediump float;varying vec3 vC;varying float vA;void main(){vec2 p=gl_PointCoord*2.0-1.0;float d=dot(p,p);if(d>1.0)discard;gl_FragColor=vec4(vC,exp(-d*4.0)*(1.0-d)*vA);}';
+const FS_NEB = 'precision mediump float;varying vec3 vC;varying float vA;void main(){vec2 p=gl_PointCoord*2.0-1.0;float d=dot(p,p);if(d>1.0)discard;gl_FragColor=vec4(vC,exp(-d*3.0)*(1.0-d)*vA);}';
+const VS_SKY = 'attribute vec3 aPos;attribute float aSize;attribute vec3 aCol;attribute float aAlpha;uniform mat4 uR,uP;uniform float uPR,uTime,uTw;varying vec3 vC;varying float vA;' +
+  'void main(){vC=aCol;float ph=fract(sin(dot(aPos,vec3(12.9898,78.233,37.719)))*43758.5453)*6.2831;vA=aAlpha*(1.0-uTw*0.5*(0.5+0.5*sin(uTime*(0.7+ph*0.4)+ph)));' +
+  'vec4 v=uR*vec4(aPos,0.0);gl_Position=uP*vec4(v.xyz*9000.0,1.0);gl_PointSize=aSize*uPR;}';
+const VS_LN = 'attribute vec3 aPos;attribute vec3 aCol;uniform mat4 uMV,uP;varying vec3 vC;void main(){vC=aCol;gl_Position=uP*uMV*vec4(aPos,1.0);}';
+const FS_LN = 'precision mediump float;varying vec3 vC;void main(){gl_FragColor=vec4(vC,1.0);}';
+const VS_SUN = 'attribute vec2 aCorner;uniform mat4 uMV,uP;uniform float uSize;varying vec2 vU;void main(){vU=aCorner;vec4 c=uMV*vec4(0.0,0.0,0.0,1.0);gl_Position=uP*(c+vec4(aCorner*uSize,0.0,0.0));}';
+const FS_SUN = 'precision mediump float;varying vec2 vU;uniform float uAlpha;uniform vec3 uCol;void main(){float d=dot(vU,vU);if(d>1.0)discard;float v=exp(-d*30.0)+exp(-d*7.0)*0.32+exp(-d*2.4)*0.09;' +
+  'vec3 c=mix(uCol,vec3(1.0),clamp(exp(-d*40.0),0.0,1.0));gl_FragColor=vec4(c,v*uAlpha*(1.0-d));}';
+
+function compile(vs, fs) {
+  const p = gl.createProgram();
+  for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s); }
+  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const loc = {}, n = gl.getProgramParameter(p, gl.ACTIVE_ATTRIBUTES), u = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++) { const a = gl.getActiveAttrib(p, i).name; loc[a] = gl.getAttribLocation(p, a); }
+  for (let i = 0; i < u; i++) { const a = gl.getActiveUniform(p, i).name; loc[a] = gl.getUniformLocation(p, a); }
+  return {p, loc};
+}
+function mkBuf(data, dyn) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, dyn ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW); return {b, data}; }
+function push(buf) { gl.bindBuffer(gl.ARRAY_BUFFER, buf.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, buf.data); }
+function freeSet(set) { if (!set) return; for (const k in set) if (set[k] && set[k].b) gl.deleteBuffer(set[k].b); }
+function ptSet(n, pos, size, col, alpha, dyn) { return {n, pos: mkBuf(pos, dyn), size: mkBuf(size, dyn), col: mkBuf(col, dyn), alpha: mkBuf(alpha, dyn)}; }
+function draw(prog, attrs, mode, count, uni) {
+  if (!count) return;
+  gl.useProgram(prog.p); const on = [];
+  for (const [name, buf, size] of attrs) { const l = prog.loc[name]; if (l === undefined || l < 0) continue; gl.bindBuffer(gl.ARRAY_BUFFER, buf.b); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 0, 0); on.push(l); }
+  for (const k in uni) { const l = prog.loc[k]; if (!l) continue; const v = uni[k]; if (v.length === 16) gl.uniformMatrix4fv(l, false, v); else if (v.length === 3) gl.uniform3fv(l, v); else gl.uniform1f(l, v); }
+  gl.drawArrays(mode, 0, count); on.forEach(l => gl.disableVertexAttribArray(l));
+}
+const ptAttrs = B => [['aPos', B.pos, 3], ['aSize', B.size, 1], ['aCol', B.col, 3], ['aAlpha', B.alpha, 1]];
+
+function initGL() {
+  gl = canvas.getContext('webgl', {antialias: true, alpha: false, premultipliedAlpha: false});
+  if (!gl) throw new Error('no webgl');
+  maxPt = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1] || 256;
+  PR.pt = compile(VS_PT, FS_PT); PR.dust = compile(VS_PT, FS_DUST); PR.neb = compile(VS_PT, FS_NEB); PR.sky = compile(VS_SKY, FS_DUST); PR.ln = compile(VS_LN, FS_LN); PR.sun = compile(VS_SUN, FS_SUN);
+  BUF.quad = mkBuf(new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]));
+  const tall = innerHeight > innerWidth * 1.2;
+  Q0 = qNorm(qMul(qMul(qAxis(1, 0, 0, tall ? -.2 : -.5), qAxis(0, 1, 0, tall ? .5 : .08)), qAxis(0, 0, 1, .3))); Gq = Q0.slice();
+  const box = $('#labels');
+  hovEl = document.createElement('div'); hovEl.className = 'nl'; hovEl.hidden = true;
+  selEl = document.createElement('div'); selEl.className = 'nl'; selEl.hidden = true; box.append(hovEl, selEl);
+  new ResizeObserver(resize).observe($('#app'));
+  requestAnimationFrame(frame);
+}
+
+/* the galaxy itself: spiral arms, field stars, bulge, nebula clouds */
+function genGalaxy() {
+  gseed = 7; freeSet(BUF.dust); freeSet(BUF.neb);
+  const k = TOUCH ? .6 : 1, arms = Math.max(1, Math.round(G.arms));
+  const C = {core: hex(G.core), arm: hex(G.arm), arm2: hex(G.arm2), neb: hex(G.neb)};
+  const colAt = t => t < .3 ? mix(C.core, C.arm, t / .3) : mix(C.arm, C.arm2, Math.min(1, (t - .3) / .7));
+  const ang = (r, a) => a * 2 * Math.PI / arms + G.twist * 2.1 * Math.log(1 + r / 16);
+  const nA = Math.round(5200 * G.stars * k), nF = Math.round(1500 * G.stars * k), nB = Math.round(1100 * G.stars * k), nK = Math.round(110 * G.nebula * k), total = nA + nF + nB + nK;
+  const P = new Float32Array(total * 3), Sz = new Float32Array(total), Cl = new Float32Array(total * 3), A = new Float32Array(total); let i = 0;
+  const put = (x, y, z, s, c, a) => { P.set([x, y, z], i * 3); Sz[i] = s; Cl.set(c, i * 3); A[i] = a; i++; };
+  for (let j = 0; j < nA; j++) {
+    const t = Math.pow(grnd(), .85), r = 12 + t * Rg, a = ang(r, j % arms) + gauss() * (.11 + .32 * (1 - t)), b = .55 + .45 * grnd();
+    put(Math.cos(a) * r, Math.sin(a) * r, gauss() * (2.5 + 9 * (1 - t)), 1.3 + grnd() * 2.8, colAt(t).map(v => v * b), .2 + .55 * grnd());
+  }
+  for (let j = 0; j < nF; j++) { const t = Math.sqrt(grnd()), r = 12 + t * Rg * 1.08, a = grnd() * Math.PI * 2; put(Math.cos(a) * r, Math.sin(a) * r, gauss() * 6, 1 + grnd() * 1.8, colAt(t).map(v => v * .8), .07 + .2 * grnd()); }
+  for (let j = 0; j < nB; j++) {
+    const r = Math.abs(gauss()) * Rg * .11 + 2, th = grnd() * Math.PI * 2, ph = Math.acos(2 * grnd() - 1);
+    put(r * Math.sin(ph) * Math.cos(th), r * Math.sin(ph) * Math.sin(th), r * Math.cos(ph) * .55, 1.2 + grnd() * 2.2, mix(C.core, [1, 1, 1], grnd() * .4), .22 + .4 * grnd());
+  }
+  for (let j = 0; j < nK; j++) { const t = .22 + .7 * grnd(), r = 12 + t * Rg, a = ang(r, j % arms) + gauss() * .1; put(Math.cos(a) * r, Math.sin(a) * r, gauss() * 2.5, 4 + grnd() * 6, C.neb, .45 + .4 * grnd()); }
+  BUF.dust = ptSet(i, P, Sz, Cl, A);
+  const nN = G.nebula > 0 ? Math.round((150 * k) * Math.min(1.4, .5 + G.nebula * .5)) : 0, nH = 12;
+  const P2 = new Float32Array((nN + nH) * 3), S2 = new Float32Array(nN + nH), C2 = new Float32Array((nN + nH) * 3), A2 = new Float32Array(nN + nH);
+  for (let j = 0; j < nN; j++) {
+    const t = .08 + .88 * grnd(), r = 12 + t * Rg, a = ang(r, j % arms) + gauss() * .2;
+    P2.set([Math.cos(a) * r, Math.sin(a) * r, gauss() * 4], j * 3); S2[j] = (Rg * .14 + grnd() * Rg * .26) * (1 + .5 * (1 - t));
+    C2.set(mix(C.neb, C.arm2, grnd() * .7), j * 3); A2[j] = (.022 + .035 * grnd()) * G.nebula;
+  }
+  for (let j = nN; j < nN + nH; j++) { const r = grnd() * Rg * .08, a = grnd() * 6.283; P2.set([Math.cos(a) * r, Math.sin(a) * r, 0], j * 3); S2[j] = Rg * (.3 + grnd() * .35); C2.set(C.core, j * 3); A2[j] = .05 * G.nebula; }
+  BUF.neb = ptSet(nN + nH, P2, S2, C2, A2);
+  document.body.style.background = G.bg || '#02030a';
+}
+function genSky() {
+  gseed = 3; freeSet(BUF.sky);
+  const n = Math.round((TOUCH ? 1000 : 1700) * G.sky), P = new Float32Array(n * 3), S = new Float32Array(n), C = new Float32Array(n * 3), A = new Float32Array(n);
+  const tints = [[1, 1, 1], [.78, .86, 1], [1, .92, .8], hex(G.arm)];
+  for (let j = 0; j < n; j++) {
+    const z = 2 * grnd() - 1, a = grnd() * 6.283, s = Math.sqrt(1 - z * z), b = Math.pow(grnd(), 2.6);
+    P.set([s * Math.cos(a), s * Math.sin(a), z], j * 3); S[j] = 1 + b * 2.4; C.set(tints[j % 4], j * 3); A[j] = .18 + .8 * b;
+  }
+  BUF.sky = ptSet(n, P, S, C, A);
+}
+
+function layout() {
+  seed = 11;
+  rings = VG.order.map((name, i) => ({name, i, R: i ? 26 + i * 26 : 0, nodes: N.filter(n => n.r === name).sort((a, b) => a.t.localeCompare(b.t))})).filter(r => r.nodes.length);
+  rings.forEach((rg, i) => { rg.i = i; rg.R = i ? 26 + i * 26 : 0; });
+  rings.forEach(rg => {
+    const phi = rnd() * Math.PI * 2, tilt = rg.i ? (rnd() - .5) * .55 : 0;
+    rg.q = qAxis(Math.cos(phi), Math.sin(phi), 0, tilt); rg.code = rg.nodes.every(n => n.k === 'code'); rg.hue = (rg.i * 47) % 360;
+    if (!rg.i) { rg.nodes.forEach((n, j) => { const a = j * 2.3 + .7; n.pos = n.id === HOME ? [0, 0, 0] : [Math.cos(a) * 15, Math.sin(a) * 15, (rnd() - .5) * 4]; }); rg.anchor = [0, -18, 0]; return; }
+    const n = rg.nodes.length, span = Math.min(5.4, .6 + n * .085), c = rg.i * 2.39996 + .5;
+    rg.nodes.forEach((nd, j) => { const a = c + span * ((j + .5) / n - .5) + (rnd() - .5) * span / n * .9, r = rg.R * (1 + (rnd() - .5) * .16) + (rnd() - .5) * 5; nd.pos = qRot(rg.q, [Math.cos(a) * r, Math.sin(a) * r, (rnd() - .5) * rg.R * .08]); });
+    rg.anchor = qRot(rg.q, [Math.cos(c) * rg.R * 1.12, Math.sin(c) * rg.R * 1.12, 0]);
+  });
+  Rg = Math.max(220, (rings.length ? rings[rings.length - 1].R : 200) * 1.12);
+}
+let VG = null;
+function setVault(v, keepView) {
+  VAULT = v; VG = buildGraph(v.files); N = VG.nodes; HOME = VG.home; lookup = VG.lookup;
+  byId = {}; neigh = {}; N.forEach(n => { byId[n.id] = n; n.deg = 0; });
+  L = VG.links.filter(l => byId[l.a] && byId[l.b]);
+  L.forEach(l => { (neigh[l.a] = neigh[l.a] || new Map()).set(l.b, l.t); (neigh[l.b] = neigh[l.b] || new Map()).set(l.a, l.t); byId[l.a].deg++; byId[l.b].deg++; });
+  if (!keepView) { sel = null; hover = null; focusOn = false; reader.hidden = true; }
+  else if (sel && !byId[sel]) { sel = null; reader.hidden = true; }
+  if (gl) {
+    layout(); buildMapBuffers(); genGalaxy(); genSky(); resize(true);
+    if (!keepView) { Gq = Q0.slice(); if (RM) Object.assign(cam, {x: 0, y: 0, z: dist0}); else { Object.assign(cam, {x: 0, y: 0, z: dist0 * 1.5}); fly = {from: {...cam}, to: {x: 0, y: 0, z: dist0}, t0: performance.now(), dur: 2200}; } }
+  } else rings = VG.order.map((name, i) => ({name, i, code: N.every(n => n.r !== name || n.k === 'code'), nodes: N.filter(n => n.r === name)}));
+  stats(); style();
+}
+function buildMapBuffers() {
+  freeSet(BUF.ring); freeSet(BUF.link); freeSet(BUF.node); freeSet(BUF.bead);
+  const SEG = 180, rp = [];
+  rings.forEach(rg => { if (!rg.i) return; rg.v0 = rp.length / 3; for (let k = 0; k < SEG; k++) for (const kk of [k, k + 1]) { const a = kk / SEG * Math.PI * 2; rp.push(...qRot(rg.q, [Math.cos(a) * rg.R, Math.sin(a) * rg.R, 0])); } rg.v1 = rp.length / 3; });
+  BUF.ring = {n: rp.length / 3, pos: mkBuf(new Float32Array(rp.length ? rp : [0, 0, 0])), col: mkBuf(new Float32Array(Math.max(3, rp.length)), true)};
+  const lp = new Float32Array(Math.max(6, L.length * 6)); L.forEach((l, j) => lp.set([...byId[l.a].pos, ...byId[l.b].pos], j * 6));
+  BUF.link = {n: L.length * 2, pos: mkBuf(lp), col: mkBuf(new Float32Array(lp.length), true)};
+  const np = new Float32Array(N.length * 3); N.forEach((n, i) => np.set(n.pos, i * 3));
+  BUF.node = ptSet(N.length, np, new Float32Array(N.length), new Float32Array(N.length * 3), new Float32Array(N.length), true);
+  const nb = rings.filter(r => r.i).length * 2;
+  BUF.bead = ptSet(nb, new Float32Array(Math.max(3, nb * 3)), new Float32Array(Math.max(1, nb)).fill(26), new Float32Array(Math.max(3, nb * 3)).fill(1), new Float32Array(Math.max(1, nb)), true);
+  const box = $('#labels'); box.querySelectorAll('.cl').forEach(e => e.remove());
+  rings.forEach(rg => {
+    const d = document.createElement('div'); d.className = 'cl'; const b = document.createElement('b'); b.textContent = ringLabel(rg.name);
+    const s = document.createElement('span'); const k = rg.nodes.filter(n => !n.virtual).length;
+    s.textContent = rg.i ? k + (rg.code ? (k === 1 ? ' file' : ' files') : (k === 1 ? ' note' : ' notes')) : 'start here';
+    d.append(b, s); box.prepend(d); rg.el = d;
+  });
+  labelOrder = rings.slice().sort((a, b) => (a.i ? 1 : 0) - (b.i ? 1 : 0) || b.nodes.length - a.nodes.length);
+  const measure = () => rings.forEach(rg => { rg.lw = rg.el.offsetWidth; rg.lh = rg.el.offsetHeight; });
+  measure(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+}
+function resize(force) {
+  if (!gl) return;
+  const a = $('#app'); W.w = a.clientWidth || 1; W.h = a.clientHeight || 1;
+  PRATIO = Math.min(devicePixelRatio || 1, TOUCH ? 1.75 : 2);
+  canvas.width = Math.round(W.w * PRATIO); canvas.height = Math.round(W.h * PRATIO); gl.viewport(0, 0, canvas.width, canvas.height);
+  const t = Math.tan(FOV / 2), R = Rg * 1.02, old = dist0, asp = W.w / W.h;
+  dist0 = asp < .83 ? R * .9 / (t * asp) : Math.max(R / (t * Math.min(1, asp)), R / t * .8);
+  if (!fly && Math.abs(cam.z - old) < 1 && force !== true) cam.z = dist0;
+  uScale = canvas.height / (2 * t);
+}
+
+function noteColor(n, rg) {
+  if (M.folders && rg) { const h = rg.hue / 60, c = .55, x = c * (1 - Math.abs(h % 2 - 1)), m = .38; const [r, g, b] = h < 1 ? [c, x, 0] : h < 2 ? [x, c, 0] : h < 3 ? [0, c, x] : h < 4 ? [0, x, c] : h < 5 ? [x, 0, c] : [c, 0, x]; return [r + m, g + m, b + m]; }
+  const c = hex(G.note); return n.k === 'code' ? c.map(v => v * .62) : c;
+}
+function style() {
+  if (!gl || !BUF.node) return;
+  const ringOf = {}; rings.forEach(r => ringOf[r.name] = r);
+  const hl = focusOn && sel ? sel : (hover || sel), nb = hl ? neigh[hl] : null, strict = focusOn && sel;
+  const B = BUF.node, sz = B.size.data, co = B.col.data, al = B.alpha.data;
+  N.forEach((n, i) => {
+    const vis = visibleNode(n); let a = vis ? 1 : 0;
+    if (vis && nb) a = (n.id === hl || (nb && nb.has(n.id))) ? 1 : (strict ? .05 : .28);
+    let s = vis ? ((n.k === 'code' ? 7 : 11) + Math.sqrt(n.deg) * 3.2) * M.size : 0; if (n.id === hl) s *= 1.6;
+    if (n.id === HOME) { s = 0; a = 0; }
+    sz[i] = s; al[i] = a; co.set(noteColor(n, ringOf[n.r]), i * 3);
+  });
+  push(B.size); push(B.col); push(B.alpha);
+  const lc = BUF.link.col.data, lcol = hex(G.link);
+  L.forEach((l, j) => {
+    let v = visibleLink(l) ? BASE[l.t] * M.link : 0;
+    if (v && nb) v = (l.a === hl || l.b === hl) ? Math.min(1, .55 + .25 * M.link) : (strict ? 0 : v * .3);
+    for (let k = 0; k < 2; k++) lc.set([lcol[0] * v, lcol[1] * v, lcol[2] * v], j * 6 + k * 3);
+  });
+  push(BUF.link.col);
+  const rc = BUF.ring.col.data, rcol = mix(hex(G.arm), [1, 1, 1], .5);
+  rings.forEach(rg => { if (!rg.i) return; const v = M.rings && (!rg.code || M.code) ? (strict ? .03 : .11) : 0; for (let k = rg.v0; k < rg.v1; k++) rc.set([rcol[0] * v, rcol[1] * v, rcol[2] * v], k * 3); });
+  push(BUF.ring.col);
+}
+
+/* camera + interaction */
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+function clearArea() {
+  if (reader.hidden) return {x: W.w / 2, y: W.h / 2, x0: 0, x1: W.w, y0: 0, y1: W.h};
+  const r = reader.getBoundingClientRect();
+  if (r.top > W.h * .2) { const y1 = Math.max(130, r.top); return {x: W.w / 2, y: (120 + y1) / 2, x0: 20, x1: W.w - 20, y0: 120, y1}; }
+  const x1 = Math.max(160, r.left - 10); return {x: x1 / 2, y: W.h / 2, x0: 20, x1, y0: 70, y1: W.h - 40};
+}
+function flyTo(id) {
+  const n = byId[id]; if (!n || !gl) return;
+  const w = qRot(Gq, n.pos), d = Math.max(150, dist0 * .26), a = clearArea(), k = 2 * d * Math.tan(FOV / 2) / W.h;
+  const to = {x: w[0] - (a.x - W.w / 2) * k, y: w[1] + (a.y - W.h / 2) * k, z: w[2] + d};
+  if (RM) { Object.assign(cam, to); return; } fly = {from: {...cam}, to, t0: performance.now(), dur: 900};
+}
+function reveal(id) {
+  const n = byId[id]; if (!n || !gl) return;
+  const s = toScreen(n.pos), a = clearArea(); if (s[2] || (s[0] > a.x0 && s[0] < a.x1 && s[1] > a.y0 && s[1] < a.y1)) return;
+  const w = qRot(Gq, n.pos), k = 2 * (cam.z - w[2]) * Math.tan(FOV / 2) / W.h, to = {x: cam.x + (s[0] - a.x) * k, y: cam.y - (s[1] - a.y) * k, z: cam.z};
+  if (RM) { Object.assign(cam, to); return; } fly = {from: {...cam}, to, t0: performance.now(), dur: 650};
+}
+function resetView() { focusOn = false; $('#focusBtn').setAttribute('aria-pressed', 'false'); qFrom = Gq.slice(); fly = {from: {...cam}, to: {x: 0, y: 0, z: dist0}, t0: performance.now(), dur: RM ? 1 : 700, rot: true}; style(); }
+function toggleFocus() { if (!sel) { toast('Open a note first, then press Focus.'); return; } focusOn = !focusOn; $('#focusBtn').setAttribute('aria-pressed', String(focusOn)); if (focusOn) flyTo(sel); style(); }
+$('#resetBtn').addEventListener('click', resetView);
+$('#focusBtn').addEventListener('click', toggleFocus);
+document.addEventListener('keydown', e => {
+  if (!$('#ask').hidden) { if (e.key === 'Escape') $('#askNo').click(); return; }
+  if (e.target.closest && e.target.closest('input,textarea,select')) return;
+  if (e.key === '/') { e.preventDefault(); q.focus(); }
+  else if (e.key === 'f' || e.key === 'F') toggleFocus();
+  else if (e.key === 'r' || e.key === 'R') resetView();
+  else if (e.key === 'e' && sel && MODE === 'mine') startEdit();
+  else if (e.key === 'Escape') { if (!$('#vaultPanel').hidden || !$('#custPanel').hidden) drawer(null); else if (sel && !editing) closeNote(); }
+});
+
+const P = new Map(); let mode = null, moved = 0, pinch = null;
+const per = () => 2 * cam.z * Math.tan(FOV / 2) / W.h;
+function rotate(dx, dy) { const ang = Math.hypot(dx, dy) * .0055; if (ang) Gq = qNorm(qMul(qAxis(dy, dx, 0, ang), Gq)); }
+function pan(dx, dy) { const k = per(); cam.x -= dx * k; cam.y += dy * k; }
+function zoomAt(f, sx, sy) { const k = per(), wx = cam.x + (sx - W.w / 2) * k, wy = cam.y - (sy - W.h / 2) * k, nz = Math.min(Math.max(cam.z * f, 40), dist0 * 4), r = nz / cam.z; cam.x = wx + (cam.x - wx) * r; cam.y = wy + (cam.y - wy) * r; cam.z = nz; }
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('pointerdown', e => {
+  fly = null; try { canvas.setPointerCapture(e.pointerId); } catch (er) {}
+  P.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  if (P.size === 1) { moved = 0; mode = (e.button === 2 || e.shiftKey) ? 'pan' : 'rot'; canvas.classList.add('drag'); }
+  else if (P.size === 2) { mode = 'pinch'; moved = 99; pinch = pinchState(); }
+});
+function pinchState() { const [a, b] = [...P.values()]; return {d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2}; }
+canvas.addEventListener('pointermove', e => {
+  const p = P.get(e.pointerId);
+  if (!p) { if (e.pointerType === 'mouse') setHover(pick(e.clientX, e.clientY, 12)); return; }
+  const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
+  if (mode === 'rot' && P.size === 1) rotate(dx, dy);
+  else if (mode === 'pan' && P.size === 1) pan(dx, dy);
+  else if (mode === 'pinch' && P.size === 2) { const s = pinchState(); if (s.d > 0 && pinch.d > 0) zoomAt(pinch.d / s.d, s.x, s.y); pan(s.x - pinch.x, s.y - pinch.y); pinch = s; }
+});
+function endPtr(e) {
+  if (!P.has(e.pointerId)) return; P.delete(e.pointerId);
+  if (P.size === 0) {
+    canvas.classList.remove('drag');
+    if (moved < 7 && mode !== 'pinch' && e.type === 'pointerup') { const id = pick(e.clientX, e.clientY, e.pointerType === 'mouse' ? 12 : 24); if (id) open(id); else if (sel && !editing) closeNote(); }
+    mode = null;
+  } else if (P.size === 1) mode = 'rot';
+}
+canvas.addEventListener('pointerup', endPtr); canvas.addEventListener('pointercancel', endPtr);
+canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !P.size) setHover(null); });
+canvas.addEventListener('wheel', e => { e.preventDefault(); fly = null; zoomAt(Math.exp(e.deltaY * (e.deltaMode ? .05 : .0012)), e.clientX, e.clientY); }, {passive: false});
+function setHover(id) { if (id === hover) return; hover = id; canvas.classList.toggle('hot', !!id); style(); }
+const SX = [], SY = [], SZ = [];
+function pick(x, y, rad) {
+  let best = null, bd = 1e9;
+  N.forEach((n, i) => { if (!visibleNode(n) || SZ[i] > 1) return; const hit = n.id === HOME ? Math.max(rad, 26) : rad, d = Math.hypot(SX[i] - x, SY[i] - y); if (d < hit && d < bd) { bd = d; best = n.id; } });
+  return best;
+}
+
+/* frame */
+let prev = performance.now(), fc = 0, ft = prev;
+function place(el, s, dx, dy) { const [x, y, z] = s; if (z > 1 || x < -200 || y < -100 || x > W.w + 200 || y > W.h + 100) { el.style.opacity = 0; return; } el.style.opacity = 1; el.style.transform = 'translate(' + (x + dx).toFixed(1) + 'px,' + (y + dy).toFixed(1) + 'px) translate(-50%,-50%)'; }
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (!BUF.node || busy) return;
+  const dt = Math.min(.05, (now - prev) / 1000); prev = now;
+  fc++; if (now - ft > 500) { if (M.fps) $('#fps').textContent = Math.round(fc * 1000 / (now - ft)) + ' fps'; fc = 0; ft = now; }
+  if (fly) { const t = Math.min(1, (now - fly.t0) / fly.dur), e = ease(t); for (const k of ['x', 'y', 'z']) cam[k] = fly.from[k] + (fly.to[k] - fly.from[k]) * e; if (fly.rot && qFrom) Gq = qSlerp(qFrom, Q0, e); if (t >= 1) fly = null; }
+  if (G.spin > 0 && !RM && !P.size && !sel && !fly) Gq = qNorm(qMul(Gq, qAxis(0, 0, 1, .04 * G.spin * dt)));
+  const bp = BUF.bead.pos.data, ba = BUF.bead.alpha.data; let b = 0;
+  rings.forEach(rg => { if (!rg.i) return; const on = M.beads && M.rings && (!rg.code || M.code) && !(focusOn && sel); for (let k = 0; k < 2; k++) { const a = (RM ? 0 : now / 1000) * (.06 + 1.2 / rg.R) * (rg.i % 2 ? 1 : -1) + k * Math.PI + rg.i * 1.7; bp.set(qRot(rg.q, [Math.cos(a) * rg.R, Math.sin(a) * rg.R, 0]), b * 3); ba[b] = on ? .85 : 0; b++; } });
+  if (b) { push(BUF.bead.pos); push(BUF.bead.alpha); }
+  const bg = hex(G.bg || '#02030a'); gl.clearColor(bg[0], bg[1], bg[2], 1); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+  const strict = focusOn && sel, U = {uMV: rotMat(true), uP: pMat(), uScale, uMax: maxPt, uDim: 1};
+  draw(PR.sky, ptAttrs(BUF.sky), gl.POINTS, BUF.sky.n, {uR: rotMat(false), uP: U.uP, uPR: PRATIO, uTime: now / 1000, uTw: G.twinkle && !RM ? 1 : 0});
+  draw(PR.neb, ptAttrs(BUF.neb), gl.POINTS, BUF.neb.n, Object.assign({}, U, {uDim: strict ? .35 : 1}));
+  draw(PR.dust, ptAttrs(BUF.dust), gl.POINTS, BUF.dust.n, Object.assign({}, U, {uMax: 7 * PRATIO, uDim: strict ? .35 : 1}));
+  draw(PR.ln, [['aPos', BUF.ring.pos, 3], ['aCol', BUF.ring.col, 3]], gl.LINES, BUF.ring.n, U);
+  draw(PR.ln, [['aPos', BUF.link.pos, 3], ['aCol', BUF.link.col, 3]], gl.LINES, BUF.link.n, U);
+  draw(PR.pt, ptAttrs(BUF.node), gl.POINTS, BUF.node.n, U);
+  if (b) draw(PR.pt, ptAttrs(BUF.bead), gl.POINTS, b, U);
+  const pulse = RM ? 1 : 1 + Math.sin(now / 1400) * .035, homeDim = strict && sel !== HOME && !(neigh[sel] && neigh[sel].has(HOME)) ? .25 : 1;
+  const halo = Math.min(Rg * .32 * G.glow, canvas.height * .16 * Math.max(1, cam.z) / uScale), coreC = hex(G.core);
+  if (G.glow > 0) {
+    draw(PR.sun, [['aCorner', BUF.quad, 2]], gl.TRIANGLES, 6, Object.assign({}, U, {uSize: halo * pulse, uAlpha: .85 * homeDim, uCol: coreC}));
+    draw(PR.sun, [['aCorner', BUF.quad, 2]], gl.TRIANGLES, 6, Object.assign({}, U, {uSize: 22 + 10 * G.glow, uAlpha: homeDim, uCol: coreC}));
+  }
+  N.forEach((n, i) => { const s = toScreen(n.pos); SX[i] = s[0]; SY[i] = s[1]; SZ[i] = s[2]; });
+  const taken = [];
+  for (const el of [q, $('#tr'), reader.hidden ? null : reader, $('#welcome').hidden ? null : $('#welcome')]) { if (!el) continue; const r = el.getBoundingClientRect(); taken.push([(r.left + r.right) / 2, (r.top + r.bottom) / 2, r.width / 2, r.height / 2]); }
+  for (const rg of labelOrder) {
+    const s = toScreen(rg.anchor);
+    if (!M.labels || (rg.code && !M.code) || strict || s[2]) { rg.el.style.opacity = 0; continue; }
+    const w = (rg.lw || 90) / 2 + 4, h = (rg.lh || 30) / 2 + 2; s[0] = Math.min(Math.max(s[0], w + 4), W.w - w - 4);
+    if (taken.some(t => Math.abs(t[0] - s[0]) < w + t[2] && Math.abs(t[1] - s[1]) < h + t[3])) { rg.el.style.opacity = 0; continue; }
+    taken.push([s[0], s[1], w, h]); place(rg.el, s, 0, 0);
+  }
+  for (const [el, id] of [[hovEl, hover && hover !== sel ? hover : null], [selEl, sel]]) {
+    if (!id || !byId[id]) { el.hidden = true; continue; }
+    const i = N.indexOf(byId[id]); el.hidden = false; if (el.textContent !== byId[id].t) el.textContent = byId[id].t; place(el, [SX[i], SY[i], SZ[i]], 0, id === HOME ? -34 : -20);
+  }
+}
+
+/* ---------------- start ---------------- */
+$('#wOpen').addEventListener('click', () => { store.set('vb-welcomed', 1); drawer('vaultPanel'); vaultStatus(); });
+$('#wClose').addEventListener('click', () => { store.set('vb-welcomed', 1); $('#welcome').hidden = true; });
+async function boot() {
+  buildCust(); $('#fps').hidden = !M.fps;
+  const get = f => fetch(f).then(r => r.ok ? r.json() : null).catch(() => null);
+  const [bp, bundled, mine] = await Promise.all([get('blueprint.json'), get('vault.json'), dbGet('mine')]);
+  BLUEPRINT = bp && bp.files ? bp : {name: 'Vault Blueprint', files: [{path: 'Home.md', text: '# Home\n\nThe blueprint could not load. Reload the page to try again.\n'}]};
+  BUNDLED = bundled && bundled.files ? bundled : null; MINE_SAVED = !!(mine && mine.files);
+  let ok = false; try { ok = !!document.createElement('canvas').getContext('webgl'); } catch (e) {}
+  if (ok) { try { initGL(); $('#msg').hidden = true; } catch (e) { gl = null; } }
+  if (!gl) $('#msg').textContent = "This browser can't show the 3D galaxy. Search and the notes still work.";
+  if (MINE_SAVED) { MODE = 'mine'; setVault(mine); }
+  else if (BUNDLED) { MODE = 'mine'; setVault(BUNDLED); }
+  else { MODE = 'example'; setVault(BLUEPRINT); if (!store.get('vb-welcomed')) $('#welcome').hidden = false; }
+  vaultStatus();
+  const h = location.hash.slice(1); if (h && byId[h]) open(h, {fly: true});
+  addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && byId[id] && id !== sel) open(id, {fly: true}); });
+}
+boot();
+}
+</script>
+
+</body>
+</html>
