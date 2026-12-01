@@ -22,7 +22,7 @@ When something new is made, say "update my vault" so the new note gets added.
 
 ## See it as a galaxy
 
-Open the Vault Blueprint website, then **Vault → Choose a .zip** and pick this repo's .zip (GitHub → Code → Download ZIP). Your notes stay in your browser.
+Open the Vault Blueprint website (https://vault-blueprint.vercel.app), then **Vault → Choose a .zip** and pick this repo's .zip (GitHub → Code → Download ZIP). Your notes stay in your browser.
 
 ## What's inside
 

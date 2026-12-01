@@ -1,6 +1,6 @@
 # Vault Blueprint (public website)
 
-This folder is the public site Vercel deploys. It holds only the app and the blank blueprint, none of Kyle's notes.
+This folder is the public site Vercel deploys to https://vault-blueprint.vercel.app (every push to main redeploys it). It holds only the app and the blank blueprint, none of Kyle's notes.
 
 - `index.html`: the whole app (galaxy map, reader, editor, import/export, customizer). No build step.
 - `blueprint.json`: the example/blank blueprint vault (templates, examples, note rules).
