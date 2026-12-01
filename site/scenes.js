@@ -25,10 +25,10 @@ window.VaultGL = function (host, cb) {
   const sphere = () => { const z = 2 * rnd() - 1, a = rnd() * 6.2832, s = Math.sqrt(1 - z * z); return [s * Math.cos(a), s * Math.sin(a), z]; };
 
   /* ---------- shaders ---------- */
-  const VS_PT = 'attribute vec3 aPos;attribute float aSize;attribute vec3 aCol;attribute float aAlpha;uniform mat4 uMV,uP;uniform float uScale,uMax,uDim,uSide,uCz,uTime,uBeat;uniform vec3 uBeatC;varying vec3 vC;varying float vA;' +
-    'void main(){vC=aCol;vec4 mv=uMV*vec4(aPos,1.0);float side=uSide==0.0?1.0:(uSide*(mv.z-uCz)>0.0?1.0:0.0);' +
+  const VS_PT = 'attribute vec3 aPos;attribute float aSize;attribute vec3 aCol;attribute float aAlpha;uniform mat4 uMV,uP;uniform float uScale,uMax,uDim,uSide,uCz,uTime,uBeat,uDop,uDopR;uniform vec3 uBeatC;varying vec3 vC;varying float vA;' +
+    'void main(){vC=aCol;vec4 mv=uMV*vec4(aPos,1.0);vec4 cv=uMV*vec4(0.0,0.0,0.0,1.0);float dop=uDop>0.0?max(0.12,1.0+uDop*clamp((cv.x-mv.x)/uDopR,-1.0,1.0)):1.0;vC*=mix(1.0,dop,0.35);float side=uSide==0.0?1.0:(uSide*(mv.z-uCz)>0.0?1.0:0.0);' +
     'float beat=uBeat>0.0?1.0+uBeat*0.35*max(0.0,1.0-distance(aPos,uBeatC)/60.0)*pow(max(0.0,sin(uTime*7.0)),6.0):1.0;' +
-    'vA=aAlpha*uDim*side*beat;gl_PointSize=min(aSize*uScale*beat/max(1.0,-mv.z),uMax);gl_Position=uP*mv;}';
+    'vA=aAlpha*uDim*side*beat*dop;gl_PointSize=min(aSize*uScale*beat/max(1.0,-mv.z),uMax);gl_Position=uP*mv;}';
   const FS_STAR = 'precision mediump float;varying vec3 vC;varying float vA;void main(){vec2 p=gl_PointCoord*2.0-1.0;float d=dot(p,p);if(d>1.0)discard;float core=smoothstep(0.075,0.0,d);float halo=exp(-d*7.0)*0.55*(1.0-d);gl_FragColor=vec4(vC,(core+halo)*vA);}';
   const FS_DUST = 'precision mediump float;varying vec3 vC;varying float vA;void main(){vec2 p=gl_PointCoord*2.0-1.0;float d=dot(p,p);if(d>1.0)discard;gl_FragColor=vec4(vC,exp(-d*4.0)*(1.0-d)*vA);}';
   const FS_NEB = 'precision mediump float;varying vec3 vC;varying float vA;void main(){vec2 p=gl_PointCoord*2.0-1.0;float d=dot(p,p);if(d>1.0)discard;gl_FragColor=vec4(vC,exp(-d*3.0)*(1.0-d)*vA);}';
@@ -66,7 +66,7 @@ window.VaultGL = function (host, cb) {
   }
   let PR;
   try {
-    PR = {star: compile(VS_PT, FS_STAR), dust: compile(VS_PT, FS_DUST), neb: compile(VS_PT, FS_NEB), sky: compile(VS_SKY, FS_DUST), ln: compile(VS_LN, FS_LN),
+    PR = {star: compile(VS_PT, FS_STAR), dust: compile(VS_PT, FS_DUST), neb: compile(VS_PT, FS_NEB), sky: compile(VS_SKY, FS_DUST), skyneb: compile(VS_SKY, FS_NEB), ln: compile(VS_LN, FS_LN),
       glow: compile(VS_Q, FS_GLOW), sun: compile(VS_Q, FS_SUN), corona: compile(VS_Q, FS_CORONA), hole: compile(VS_Q, FS_HOLE), lens: compile(VS_Q, FS_LENS)};
   } catch (e) { return api; }
   const maxPt = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1] || 256;
@@ -120,18 +120,20 @@ window.VaultGL = function (host, cb) {
       for (let j = 0, n = 150 * (COARSE ? .6 : 1) * Math.min(1.4, .5 + LOOK.nebula * .5); j < n; j++) { const t = .08 + .88 * rnd(), r = 12 + t * Rg, a = ang(r, j % arms) + gauss() * .2; neb.add([Math.cos(a) * r, Math.sin(a) * r, gauss() * 4], (Rg * .14 + rnd() * Rg * .26) * (1 + .5 * (1 - t)), mix(c.neb, c.arm2, rnd() * .7), (.022 + .035 * rnd()) * LOOK.nebula); }
       for (let j = 0; j < 12; j++) { const r = rnd() * Rg * .08, a = rnd() * 6.283; neb.add([Math.cos(a) * r, Math.sin(a) * r, 0], Rg * (.3 + rnd() * .35), c.core, .05 * LOOK.nebula); }
     }
-    return {dust, neb, kind: 'rings', glow: [0, 0, 0], q0: tall => qNorm(qMul(qMul(qAxis(1, 0, 0, tall ? -.2 : -.5), qAxis(0, 1, 0, tall ? .5 : .08)), qAxis(0, 0, 1, .3))), spin: [0, 0, 1]};
+    return {dust, neb, kind: 'rings', glow: [0, 0, 0], fit: [.72, 1.02], q0: tall => qNorm(qMul(qMul(qAxis(1, 0, 0, tall ? -.2 : -.5), qAxis(0, 1, 0, tall ? .5 : .08)), qAxis(0, 0, 1, .3))), spin: [0, 0, 1]};
   }
   function sceneHole() {
-    const c = C(), k = K(), dust = new Cloud(), neb = new Cloud(), Rh = Rg * .13;
-    for (let j = 0, n = 7500 * k; j < n; j++) {
-      const t = Math.pow(rnd(), 1.7), r = Rh * (1.3 + 2.6 * t), a = rnd() * 6.2832, heat = 1 - t;
-      const col = heat > .55 ? mix(c.arm, c.core, (heat - .55) / .45) : mix(c.arm2, c.arm, heat / .55);
-      dust.add([Math.cos(a) * r, Math.sin(a) * r, gauss() * (.6 + 2.2 * t)], 1.1 + rnd() * 2.4 * (1 - t * .5), col.map(v => v * (.6 + .4 * rnd())), .25 + .55 * heat);
+    const c = C(), k = K(), dust = new Cloud(), neb = new Cloud(), Rh = Rg * .15, glow = LOOK.nebula ?? 1;
+    for (let j = 0, n = 9500 * k; j < n; j++) {
+      const t = Math.pow(rnd(), 1.45), r = Rh * (1.32 + 2.95 * t), a = rnd() * 6.2832 + t * 1.6, heat = 1 - t, band = .72 + .28 * Math.sin(r / Rh * 9 + a * .4);
+      const col = heat > .6 ? mix(c.arm, c.core, (heat - .6) / .4) : mix(c.arm2, c.arm, heat / .6);
+      dust.add([Math.cos(a) * r, Math.sin(a) * r, gauss() * (.45 + 2.4 * t)], 1.3 + rnd() * 2.8 * (1 - t * .4), col.map(v => v * (.6 + .4 * rnd()) * band), .3 + .6 * heat);
     }
-    for (let j = 0, n = 2200 * k; j < n; j++) { const t = Math.sqrt(rnd()), r = Rh * 3.6 + t * (Rg - Rh * 3.6), a = rnd() * 6.2832 + r * .012; dust.add([Math.cos(a) * r, Math.sin(a) * r, gauss() * (3 + 8 * t)], 1 + rnd() * 1.6, mix(c.arm2, c.neb, rnd()).map(v => v * .7), .06 + .18 * rnd()); }
-    for (let j = 0, n = 90 * (LOOK.nebula ?? 1); j < n; j++) { const r = Rh * (1.6 + rnd() * 2.2), a = rnd() * 6.2832; neb.add([Math.cos(a) * r, Math.sin(a) * r, gauss() * 3], Rh * (.9 + rnd() * 1.4), mix(c.arm, c.neb, rnd()), (.03 + .04 * rnd()) * (LOOK.nebula ?? 1)); }
-    return {dust, neb, kind: 'rings', hole: Rh, ringStart: Rh * 4.2, q0: tall => qNorm(qMul(qAxis(1, 0, 0, tall ? -1.2 : -1.28), qAxis(0, 0, 1, .2))), spin: [0, 0, 1]};
+    for (let j = 0, n = 2600 * k; j < n; j++) { const t = Math.sqrt(rnd()), r = Rh * 4.2 + t * (Rg * 1.1 - Rh * 4.2), a = (j % 2) * Math.PI + r * .011 + gauss() * .35; dust.add([Math.cos(a) * r, Math.sin(a) * r, gauss() * (3 + 9 * t)], 1 + rnd() * 1.8, mix(c.arm2, c.neb, rnd()).map(v => v * .75), .06 + .2 * rnd()); }
+    for (let j = 0, n = 1500 * k; j < n; j++) { const s = rnd() < .5 ? -1 : 1, t = Math.pow(rnd(), .65), w = Rh * (.05 + t * .55) * Math.abs(gauss()), a = rnd() * 6.2832; dust.add([Math.cos(a) * w, Math.sin(a) * w, s * Rh * (1.1 + t * 7.5)], 1 + rnd() * 1.9, mix(c.core, [.62, .8, 1], .35 + .5 * t), .34 * (1 - t) + .05); }
+    for (let j = 0, n = 110 * glow; j < n; j++) { const r = Rh * (1.5 + rnd() * 2.6), a = rnd() * 6.2832; neb.add([Math.cos(a) * r, Math.sin(a) * r, gauss() * 3], Rh * (1 + rnd() * 1.6), mix(c.arm, c.neb, rnd()), (.035 + .05 * rnd()) * glow); }
+    for (let j = 0; j < 10 * glow; j++) { const s = j % 2 ? 1 : -1; neb.add([0, 0, s * Rh * (2 + rnd() * 4)], Rh * (1.2 + rnd()), [.6, .78, 1], .035 * glow); }
+    return {dust, neb, kind: 'rings', hole: Rh, ringStart: Rh * 2.25, dop: .75, fit: [.6, .82], q0: tall => qNorm(qMul(qMul(qAxis(1, 0, 0, tall ? -1.02 : -1.12), qAxis(0, 1, 0, tall ? .12 : .06)), qAxis(0, 0, 1, .25))), spin: [0, 0, 1]};
   }
   function sceneSun() {
     const c = C(), k = K(), dust = new Cloud(), neb = new Cloud(), Rs = Rg * .16;
@@ -143,7 +145,7 @@ window.VaultGL = function (host, cb) {
     for (let j = 0, n = 2600 * k; j < n; j++) { const s = sphere(), r = Rs * (1.05 + Math.pow(rnd(), 2) * 5.5); dust.add(s.map(v => v * r), 1 + rnd() * 1.8, mix(c.arm, c.arm2, Math.min(1, (r / Rs - 1) / 4)), .08 + .25 * rnd() * Rs / r); }
     for (let j = 0, n = 1600 * k; j < n; j++) { const t = Math.sqrt(rnd()), r = Rs * 2 + t * (Rg - Rs * 2), a = rnd() * 6.2832; dust.add([Math.cos(a) * r, Math.sin(a) * r, gauss() * 4], 1 + rnd() * 1.5, mix(c.arm2, [1, 1, 1], .3).map(v => v * .7), .05 + .15 * rnd()); }
     for (let j = 0, n = 40 * (LOOK.nebula ?? 1); j < n; j++) { const s = sphere(), r = Rs * (1.2 + rnd() * 1.5); neb.add(s.map(v => v * r), Rs * (1 + rnd()), mix(c.arm, c.neb, rnd()), (.03 + .03 * rnd()) * (LOOK.nebula ?? 1)); }
-    return {dust, neb, kind: 'rings', sun: Rs, ringStart: Rs * 2.3, q0: tall => qNorm(qMul(qAxis(1, 0, 0, tall ? -.9 : -1.05), qAxis(0, 0, 1, .4))), spin: [0, 0, 1]};
+    return {dust, neb, kind: 'rings', sun: Rs, ringStart: Rs * 2.3, fit: [.64, .86], q0: tall => qNorm(qMul(qAxis(1, 0, 0, tall ? -.9 : -1.05), qAxis(0, 0, 1, .4))), spin: [0, 0, 1]};
   }
   /* brain: folded cortex, cerebellum, brain stem */
   function brainPoint(S, cx, cy, cz) {
@@ -205,7 +207,7 @@ window.VaultGL = function (host, cb) {
     for (let j = 0, n = 40 * (LOOK.nebula ?? 1); j < n; j++) { const pick = [[.025, .48, .03], [0, .9, 0], [-.05, .37, 0], [0, .25, 0]][j % 4]; neb.add(U(pick.map(v => v + gauss() * .03)), H * (.08 + rnd() * .12), j % 4 === 0 ? art : mix(organ, c.core, .3), (.03 + .03 * rnd()) * (LOOK.nebula ?? 1)); }
     const order = ['legL', 'legR', 'armL', 'armR', 'gut', 'lungL', 'lungR', 'head', 'liver', 'stomach', 'spine', 'kidney', 'core'];
     return {dust, neb, kind: 'anchors', regions, order, home: U([.025, .48, .03]), glow: U([.025, .48, .03]), glowSize: .22, beat: U([.025, .48, .03]),
-      q0: () => qNorm(qAxis(0, 1, 0, .35)), spin: [0, 1, 0], ext: {w: H * .75, h: H * 2.3}, center: [0, -.01 * H, 0]};
+      q0: () => qNorm(qAxis(0, 1, 0, .35)), spin: [0, 1, 0], ext: {w: H * .75, h: H * 2.42}, center: [0, .025 * H, 0]};
   }
   const SCENES = {galaxy: sceneGalaxy, blackhole: sceneHole, sun: sceneSun, brain: sceneBrain, body: sceneBody};
 
@@ -249,13 +251,16 @@ window.VaultGL = function (host, cb) {
     const sc = LOOK.scene in SCENES ? LOOK.scene : 'galaxy';
     seed = 7; const ringsN = GR.order.length;
     Rg = sc === 'body' || sc === 'brain' ? 320 : Math.max(220, (26 + Math.max(1, ringsN - 1) * 26) * 1.12);
-    if (sc === 'blackhole') Rg = Math.max(Rg, (ringsN - 2) * 22 / .434); else if (sc === 'sun') Rg = Math.max(Rg, (ringsN - 2) * 22 / .612);
+    if (sc === 'blackhole') Rg = Math.max(300, (ringsN - 2) * 18 / .64); else if (sc === 'sun') Rg = Math.max(Rg, (ringsN - 2) * 20 / .6);
     free(BUF.dust); free(BUF.neb); free(BUF.sky); free(BUF.ring); free(BUF.link); free(BUF.node); free(BUF.bead);
     SC = SCENES[sc](); BUF.dust = SC.dust.buf(); BUF.neb = SC.neb.buf();
     // background sky
     seed = 3; const sky = new Cloud(), tints = [[1, 1, 1], [.78, .86, 1], [1, .92, .8], hex(LOOK.arm)];
     for (let j = 0, n = (COARSE ? 1000 : 1700) * (LOOK.sky ?? 1); j < n; j++) { const b = Math.pow(rnd(), 2.6); sky.add(sphere(), 1 + b * 2.4, tints[j % 4], .18 + .8 * b); }
     BUF.sky = sky.buf();
+    const skn = new Cloud(), palette = [hex(LOOK.neb), hex(LOOK.arm2), hex(LOOK.arm), hex(LOOK.core)];
+    for (let j = 0, n = 18 * Math.min(1.5, (LOOK.nebula ?? 1) + .3); j < n; j++) { const d = sphere(); skn.add(d, 260 + rnd() * 520, palette[j % 4].map(v => v * (.6 + .4 * rnd())), (.035 + .05 * rnd()) * Math.min(1.4, (LOOK.sky ?? 1) * .8 + .2)); }
+    free(BUF.skyneb); BUF.skyneb = skn.buf();
     layout();
     // rings, links, notes, beads
     const rp = []; rings.forEach(rg => { if (!rg.i) return; rg.v0 = rp.length / 3; for (let k = 0; k < 180; k++) for (const kk of [k, k + 1]) { const a = kk / 180 * Math.PI * 2; rp.push(...qRot(rg.q, [Math.cos(a) * rg.R, Math.sin(a) * rg.R, 0])); } rg.v1 = rp.length / 3; });
@@ -286,7 +291,7 @@ window.VaultGL = function (host, cb) {
     canvas.width = Math.round(W.w * PRATIO); canvas.height = Math.round(W.h * PRATIO); gl.viewport(0, 0, canvas.width, canvas.height);
     const t = Math.tan(FOV / 2), asp = W.w / W.h, old = dist0;
     dist0 = Math.max(extent.h / 2 / t, extent.w / 2 / (t * asp)) * 1.04;
-    if (SC && SC.kind === 'rings') dist0 = asp < .83 ? Rg * .92 / (t * asp) : Math.max(Rg * 1.02 / (t * Math.min(1, asp)), Rg / t * .8);
+    if (SC && SC.kind === 'rings') { const f = SC.fit || [.8, 1]; dist0 = asp < .83 ? Rg * f[0] / (t * asp) : Math.max(Rg * f[1] / (t * Math.min(1, asp)), Rg * f[1] / t * .8); }
     if (!fly && Math.abs(cam.z - old) < 1 && force !== true) cam.z = dist0;
     uScale = canvas.height / (2 * t);
   }
@@ -327,6 +332,17 @@ window.VaultGL = function (host, cb) {
   function flyTo(id) {
     const n = byId[id]; if (!n) return; const w = qRot(Gq, n.pos), d = Math.max(140, dist0 * .26);
     const to = {x: w[0], y: w[1], z: w[2] + d}; if (RM) Object.assign(cam, to); else fly = {from: {...cam}, to, t0: performance.now(), dur: 900};
+  }
+  function flyToAt(id, sx, sy) {
+    const n = byId[id]; if (!n) return; const w = qRot(Gq, n.pos), d = Math.max(140, dist0 * .26), k = 2 * d * Math.tan(FOV / 2) / W.h;
+    const to = {x: w[0] - ((sx ?? W.w / 2) - W.w / 2) * k, y: w[1] + ((sy ?? W.h / 2) - W.h / 2) * k, z: w[2] + d};
+    if (RM) Object.assign(cam, to); else fly = {from: {...cam}, to, t0: performance.now(), dur: 900};
+  }
+  function reveal(id, a) {
+    const n = byId[id]; if (!n) return; const s = toScreen(n.pos);
+    if (s[2] || (s[0] > a.x0 && s[0] < a.x1 && s[1] > a.y0 && s[1] < a.y1)) return;
+    const w = qRot(Gq, n.pos), k = 2 * (cam.z - w[2]) * Math.tan(FOV / 2) / W.h, to = {x: cam.x + (s[0] - a.cx) * k, y: cam.y - (s[1] - a.cy) * k, z: cam.z};
+    if (RM) Object.assign(cam, to); else fly = {from: {...cam}, to, t0: performance.now(), dur: 650};
   }
   function reset() { const c0 = SC && SC.center || [0, 0, 0]; qFrom = Gq.slice(); fly = {from: {...cam}, to: {x: c0[0], y: c0[1], z: dist0}, t0: performance.now(), dur: RM ? 1 : 700, rot: true}; }
   const P = new Map(); let mode = null, moved = 0, pinch = null, lastPt = null;
@@ -383,8 +399,9 @@ window.VaultGL = function (host, cb) {
     gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
     const MV = rotMat(true), PM = pMat(), U = {uMV: MV, uP: PM, uScale, uMax: maxPt, uDim: 1, uSide: 0, uCz: 0, uTime: time, uBeat: 0, uBeatC: [0, 0, 0]};
     const dim = strict ? .35 : 1, coreC = hex(LOOK.core), armC = hex(LOOK.arm), arm2C = hex(LOOK.arm2), glowK = LOOK.glow ?? 1;
+    draw(PR.skyneb, ptAttrs(BUF.skyneb), gl.POINTS, BUF.skyneb.n, {uR: rotMat(false), uP: PM, uPR: PRATIO * Math.max(.7, Math.min(1.4, W.h / 900)), uTime: time, uTw: 0});
     draw(PR.sky, ptAttrs(BUF.sky), gl.POINTS, BUF.sky.n, {uR: rotMat(false), uP: PM, uPR: PRATIO, uTime: time, uTw: LOOK.twinkle && !RM ? 1 : 0});
-    const dustU = Object.assign({}, U, {uMax: 7 * PRATIO, uDim: dim, uBeat: SC.beat && !RM ? 1 : 0, uBeatC: SC.beat || [0, 0, 0]});
+    const dustU = Object.assign({}, U, {uMax: 7 * PRATIO, uDim: dim, uBeat: SC.beat && !RM ? 1 : 0, uBeatC: SC.beat || [0, 0, 0], uDop: SC.dop || 0, uDopR: (SC.hole || 50) * 4});
     const links = () => { draw(PR.ln, [['aPos', BUF.ring.pos, 3], ['aCol', BUF.ring.col, 3]], gl.LINES, BUF.ring.n, U); draw(PR.ln, [['aPos', BUF.link.pos, 3], ['aCol', BUF.link.col, 3]], gl.LINES, BUF.link.n, U); };
     if (SC.hole) {
       const cz = viewZ([0, 0, 0]);
@@ -392,7 +409,7 @@ window.VaultGL = function (host, cb) {
       draw(PR.dust, ptAttrs(BUF.dust), gl.POINTS, BUF.dust.n, Object.assign({}, dustU, {uSide: -1, uCz: cz}));
       links();
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); quad(PR.hole, {uMV: MV, uP: PM, uSize: SC.hole, uCenter: [0, 0, 0], uBg: bg}); gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-      quad(PR.lens, {uMV: MV, uP: PM, uSize: SC.hole * 2.6, uCenter: [0, 0, 0], uTime: time, uAlpha: .9 * glowK, uCore: coreC, uArm: armC});
+      quad(PR.lens, {uMV: MV, uP: PM, uSize: SC.hole * 2.6, uCenter: [0, 0, 0], uTime: time, uAlpha: 1.25 * glowK, uCore: coreC, uArm: armC});
       draw(PR.dust, ptAttrs(BUF.dust), gl.POINTS, BUF.dust.n, Object.assign({}, dustU, {uSide: 1, uCz: cz}));
     } else if (SC.sun) {
       draw(PR.neb, ptAttrs(BUF.neb), gl.POINTS, BUF.neb.n, Object.assign({}, U, {uDim: dim}));
@@ -440,7 +457,7 @@ window.VaultGL = function (host, cb) {
   api.setLook = (look, regen) => { const sceneChanged = look.scene !== LOOK.scene; LOOK = Object.assign({}, look); if (GR.nodes.length && regen !== false) rebuild(!sceneChanged); };
   api.setMap = m => { MAP = Object.assign({}, m); style(); };
   api.setState = s => { Object.assign(ST, s); style(); };
-  api.flyTo = flyTo; api.reset = reset;
+  api.flyTo = flyTo; api.flyToAt = flyToAt; api.reveal = reveal; api.reset = reset; api.size = () => ({w: W.w, h: W.h});
   api.resize = () => resize();
   api.setActive = on => { active = on; if (on && !running && BUF.node) { running = true; prev = performance.now(); requestAnimationFrame(frame); } };
   api.screenOf = id => { const i = GR.nodes.indexOf(byId[id]); return i < 0 ? null : [SX[i], SY[i], SZ[i]]; };

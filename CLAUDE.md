@@ -17,7 +17,7 @@ This repo is Kyle's memory: one Markdown note per subject (Roblox games, website
 Passwords, API keys, tokens, bank or ID numbers, Kyle's email address, or photos of Kyle.
 
 ## The website (`site/`)
-- `site/index.html`, `site/app.js`, `site/scenes.js`: the Obsidian-style app (file explorer, tabs, reading/editing, backlinks, graph view with galaxy / black hole / sun / brain / human body scenes). No build tools or packages.
+- `site/index.html`, `site/app.js`, `site/scenes.js`: the app. A full-screen 3D scene (galaxy / black hole / sun / brain / human body) with a minimalist glass UI: search, Vault drawer (file tree, new note, memory pack, downloads), Customize drawer, scene dock, glass reader with editing and backlinks, quick switcher (Ctrl+O) and command palette (Ctrl+P). No build tools or packages.
 - `site/build.mjs` runs on Vercel (project `kyle-vault`, output `dist/`): it packs every note and code file into `dist/vault.json`.
 - Edits made on the website stay in that browser until they are downloaded and committed here.
 - Don't put notes inside `site/`.
