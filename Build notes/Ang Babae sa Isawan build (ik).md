@@ -1,7 +1,7 @@
 ---
 name: Ang Babae sa Isawan build (ik)
-description: Working notes from building "Ang Babae sa Isawan - Part 1" (Stickman, normal look, Filipino): files, world layout, what went wrong and how it was fixed. Read before making Part 2 or 3.
-aliases: [ik build, isawan build]
+description: Working notes from building "Ang Babae sa Isawan" Parts 1 and 2 (Stickman, normal look): files, world layout, kilig effects, what went wrong and how it was fixed. Read before making Part 3.
+aliases: [ik build, isawan build, p2 build]
 ---
 # ANG BABAE SA ISAWAN - Part 1 (Stickman, normal look) - Dec 11 2026
 Kyle's own love story told in Filipino, 3 parts; Part 1 voice = Arcel (ElevenLabs, made by Kyle). The voice matched the final script (aligner cost 2.8, 40 phrases = 40 beats).
@@ -25,3 +25,17 @@ stick2d.js additions (old videos unaffected): hair curtain length/width (cL, cW)
 - A far ring of buildings and trees (ikSkyline) stops the "sea horizon" look in outdoor shots.
 - Sound: snd/sfx_ik_*.py, build_ik.sh; VG 0.95 gives about -14 LUFS.
 - Render: queue/mkqueue_ik.py + rqb_ik.sh (two workers, about 1.7 s per frame each); queue/checkseg.sh scans a piece for black or flash frames. Assemble: assemble_ik.sh.
+
+# PART 2 (Taglish, kilig version) - Dec 11 2026
+Voice: Arcel again; voice/tight_p2.py (Taglish syllable map, "2" = 1 syllable) -> voice/voice_p2.wav + timing_p2.js; 53 phrases, DUR 112.833 s = 3385 frames (27 pieces of 128).
+Page p2.html = ik.html with timing_p2.js plus paint_p2.js, cast_p2.js, sets_p2.js, film_ik0.js (shared presets), film_p2_0-5.js, film_p2_end.js. Shot starts are dumped to shots_p2.json for the sound script.
+New sets (sets_p2.js): herBldg() = her two-storey building (railing on the first floor with the opening at x 4.65..5.95, corridor pillars every 4 m at x ..2.3, 6.3.., stairs at x 14.2-15.6 rising toward -z, hbStairY(z) gives the step height), day or night; herStreet() = her house with a green gate that swings inward (gateOpen 0..1), neighbours set back to z -4.9 so their front walls stay off the sidewalk.
+Kilig helpers: p2Hearts (floating hearts), p2Sparkle (twinkles), slowT (slow motion: pass the slowed time to perform and the set), hbPulse + thump (camera pulse on heartbeats), envGold (low warm side sun), envHBN (her building at night), envCool (the grey "hindi na kasing sigla" look), envPhoneO (phone close-up outdoors at night).
+Cast: herNP = her without the backpack (Kyle carries it; p2Bag draws it in his hand).
+Holding hands: perform(..., { handL / handR: same world point }) with the two standing about 0.55 m apart and the hands at chest height (0.8). Further apart, the arms cannot reach and nothing shows.
+Phone bubbles go in the top half of the screen so the captions never cover them. A long chat scrolls with texSub(TX.p2_strip, offset, 0.79) as an overlay.
+## Lessons from Part 2
+- 9:16 is narrow: two people side by side need the camera about 3 m away, or stage them in depth (one near, one far). Most first-pass framing problems were this.
+- Slow motion stretches key times: a key at T in slowed time arrives much later in real time, so put kilig beats (hand reach, hearts) early enough to land inside the shot.
+- Check corridor pillars before placing anyone near the railing; the first staging had a pillar between Kyle and her.
+- Sound: snd/sfx_p2_*.py + build_p2.sh; VG 0.9 gives -14.0 LUFS for this voice.

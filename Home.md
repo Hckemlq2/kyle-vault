@@ -28,6 +28,7 @@ One note per video: caption, notes, files and the voiced script (piece by piece 
 
 - [[A Street Cat Named Bob]]
 - [[Ang Babae sa Isawan - Part 1]]
+- [[Ang Babae sa Isawan - Part 2]]
 - [[Ang Huling Jeep]]
 - [[Bangungot]]
 - [[Biringan]]
@@ -142,7 +143,7 @@ Old or stopped projects.
 
 Claude's working notes from each build: settings, fixes, what went wrong and how it was solved.
 
-- [[Ang Babae sa Isawan build (ik)]]: ANG BABAE SA ISAWAN Part 1 (Stickman, normal look, Kyle's own story) - Dec 11 2026
+- [[Ang Babae sa Isawan build (ik)]]: ANG BABAE SA ISAWAN Parts 1 and 2 (Stickman, normal look, Kyle's own story) - Dec 11 2026
 - [[Ang Huling Jeep build (hj)]]: ANG HULING JEEP (Stickman, retro "low poly" look) - started Nov 19 2026
 - [[Biringan build (bir)]]: BIR: new character style + movement toolkit (for the Biringan video)
 - [[Einstein brain build (eb)]]: Einstein's brain - Stickman (/stick), ENGLISH (Kyle Nov 18: Stickman can be random topics; "we need English version"; voice = Mark, his earlier English Stickman voice; alt Jerome)
