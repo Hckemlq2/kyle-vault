@@ -13,6 +13,7 @@ Every video, newest last. Each note has the caption, the notes and the voiced sc
 - [[Einstein's brain|Einstein's brain]] (Stickman - famous people (English))
 - [[Ang Huling Jeep|Ang Huling Jeep]] (Stickman - retro low poly (made-up story))
 - [[Hachiko|Hachiko]] (In this town true stories (/true), not built yet)
+- [[Ang Babae sa Isawan - Part 1|Ang Babae sa Isawan - Part 1]] (Stickman - true story (Filipino), Kyle's own love story, part 1 of 3)
 
 Earlier: Weird Jobs From History stickman episodes (the knocker-up, Powder Monkeys) were made before this workspace; their files aren't here.
 Look tests: retro_filipino_horror_test.mp4, stickman_low_poly_test.mp4, in_this_town_new_look_test.mp4, biringan_movement_test.mp4.

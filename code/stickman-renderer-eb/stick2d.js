@@ -161,6 +161,10 @@ function costume(c, fit, B) { const { wt, wb, yt, yb, OW } = B, L = yb - yt, ink
   if (fit.pack) { c.fillStyle = fit.pack; thin(); for (const s of [-1, 1]) { c.beginPath(); c.roundRect(s * wt * 0.56 - wt * 0.11, yt - 2, wt * 0.22, L * 0.5, wt * 0.08); c.fill(); c.stroke(); } }
   if (fit.buttons) { c.fillStyle = fit.btn || '#f4efe2'; thin(); c.lineWidth = OW * 0.4; const y0 = fit.btnY || 0.36; for (let i = 0; i < fit.buttons; i++) { c.beginPath(); c.arc(0, yt + L * (y0 + i * 0.12), Math.max(1.5, L * 0.024), 0, 7); c.fill(); c.stroke(); } }
   if (fit.pocket) { thin(); c.lineWidth = OW * 0.45; c.beginPath(); c.roundRect(wt * 0.2, yt + L * 0.4, wt * 0.5, L * 0.13, L * 0.02); c.stroke(); }
+  // school lanyard: two straps from the collar to an ID card on the chest
+  if (fit.lanyard) { const yc = yt + L * (fit.cardY || 0.5); c.strokeStyle = fit.lanyard; c.lineWidth = Math.max(2, wt * 0.09); for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * wt * 0.42, yt - 2); c.quadraticCurveTo(s * wt * 0.3, yt + L * 0.3, s * wt * 0.05, yc - L * 0.02); c.stroke(); }
+    thin(); c.lineWidth = OW * 0.35; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * wt * 0.42 + wt * 0.05, yt - 2); c.quadraticCurveTo(s * wt * 0.3 + wt * 0.04, yt + L * 0.3, s * wt * 0.05 + wt * 0.03, yc - L * 0.02); c.stroke(); }
+    const cw = wt * 0.42, ch = L * 0.21; c.fillStyle = '#fbfbf7'; thin(); c.lineWidth = OW * 0.45; c.beginPath(); c.roundRect(-cw / 2, yc, cw, ch, L * 0.012); c.fill(); c.stroke(); c.fillStyle = fit.lanyard; c.fillRect(-cw / 2 + 1, yc + 1, cw - 2, ch * 0.24); c.fillStyle = 'rgba(60,70,90,0.55)'; c.fillRect(-cw * 0.32, yc + ch * 0.38, cw * 0.24, ch * 0.34); c.fillRect(cw * 0.0, yc + ch * 0.42, cw * 0.3, ch * 0.07); c.fillRect(cw * 0.0, yc + ch * 0.6, cw * 0.22, ch * 0.07); }
   if (fit.patch) { c.fillStyle = fit.patch; thin(); c.lineWidth = OW * 0.4; c.beginPath(); c.roundRect(-wt * 0.72, yt + L * 0.52, wt * 0.42, L * 0.11, L * 0.015); c.fill(); c.stroke(); }
   if (fit.brooch) { c.fillStyle = fit.brooch; thin(); c.lineWidth = OW * 0.4; c.beginPath(); c.arc(0, yt + L * 0.23, Math.max(2, L * 0.035), 0, 7); c.fill(); c.stroke(); }
   c.restore(); }
@@ -193,6 +197,7 @@ function flush2D(cam, env) { const e = Object.assign({}, ENV2, env); for (const 
 function paintStick(o, J, cam, env) { const cm = camMats(cam), Vm = cm.VP, K = (H / 2) / Math.tan(cm.fovy / 2);
   const pr = p => { const x = Vm[0] * p[0] + Vm[4] * p[1] + Vm[8] * p[2] + Vm[12], y = Vm[1] * p[0] + Vm[5] * p[1] + Vm[9] * p[2] + Vm[13], w = Vm[3] * p[0] + Vm[7] * p[1] + Vm[11] * p[2] + Vm[15]; return [(x / w * 0.5 + 0.5) * W, (1 - (y / w * 0.5 + 0.5)) * H, w]; };
   const hip = pr(J.hip), neck = pr(J.neck), hc = pr(J.head); if (hip[2] < 0.12 || neck[2] < 0.12 || hc[2] < 0.12) return;
+  { const mx = Math.max(hip[0], neck[0], hc[0]), nx = Math.min(hip[0], neck[0], hc[0]), my = Math.max(hip[1], neck[1], hc[1]), ny = Math.min(hip[1], neck[1], hc[1]), pad = 0.9 * K / hc[2]; if (mx < -pad || nx > W + pad || my < -pad || ny > H + pad) return; }   // off screen: no sprite layer used
   const s0 = o.s || 1, D = J.dim || { HD: SK.HD * s0, HDH: SK.HDH * s0, TH: SK.TH * s0, TW: SK.TW * s0, s: s0, sq: 1 }, seed = o.seed || 1, sq = D.sq || 1;
   const fit = (typeof o.outfit === 'object' ? o.outfit : OUTFITS[o.outfit || 'tee']) || OUTFITS.plain, skin = o.skin || SKINC;
   const hs = typeof o.hair === 'string' ? { style: o.hair, col: o.hairCol || 'black', bun: o.bun ? { az: MPI, el: 1.25, r: 0.27 } : null } : (o.hair || null);
@@ -237,7 +242,7 @@ function paintStick(o, J, cam, env) { const cm = camMats(cam), Vm = cm.VP, K = (
     blobPath(c, bx2, by2, br, seed + 3 + b.az, am); c.fillStyle = hcol.base; c.fill(); c.strokeStyle = hcol.hi; c.lineWidth = Math.max(1.2, rx * 0.03); c.beginPath(); c.arc(bx2, by2, br * 0.55, 0.9 * MPI, 1.7 * MPI); c.stroke(); blobPath(c, bx2, by2, br, seed + 3 + b.az, am); c.strokeStyle = OUTC; c.lineWidth = OWh; c.stroke(); };
   const puffZ = b => headDir(b.az, b.el, psi, phi).z;
   // long hair hanging behind the head and shoulders
-  const curtain = () => { const w = rx * 1.0, yl = ry * 1.72, sw = lgx * rx * 1.5 + Math.sin(psi) * rx * -0.12; const path = () => { c.beginPath(); c.moveTo(-w, -ry * 0.2); c.bezierCurveTo(-w * 1.12, ry * 0.9, -w * 1.02 + sw * 0.5, yl * 0.8, -w * 0.72 + sw, yl); c.quadraticCurveTo(-w * 0.36 + sw, yl * 0.94, sw, yl * 1.02); c.quadraticCurveTo(w * 0.36 + sw, yl * 0.94, w * 0.72 + sw, yl); c.bezierCurveTo(w * 1.02 + sw * 0.5, yl * 0.8, w * 1.12, ry * 0.9, w, -ry * 0.2); c.closePath(); };
+  const curtain = () => { const w = rx * (hd.cW || 1.0), yl = ry * (hd.cL || 1.72), sw = lgx * rx * 1.5 + Math.sin(psi) * rx * -0.12; const path = () => { c.beginPath(); c.moveTo(-w, -ry * 0.2); c.bezierCurveTo(-w * 1.12, ry * 0.9, -w * 1.02 + sw * 0.5, yl * 0.8, -w * 0.72 + sw, yl); c.quadraticCurveTo(-w * 0.36 + sw, yl * 0.94, sw, yl * 1.02); c.quadraticCurveTo(w * 0.36 + sw, yl * 0.94, w * 0.72 + sw, yl); c.bezierCurveTo(w * 1.02 + sw * 0.5, yl * 0.8, w * 1.12, ry * 0.9, w, -ry * 0.2); c.closePath(); };
     path(); c.fillStyle = hcol.base; c.fill(); c.save(); path(); c.clip(); c.strokeStyle = hcol.hi; c.lineWidth = Math.max(1.2, rx * 0.035); for (const k of [-0.62, -0.2, 0.3, 0.7]) { c.beginPath(); c.moveTo(k * w, ry * 0.3); c.quadraticCurveTo(k * w * 1.05 + sw * 0.5, yl * 0.6, k * w * 0.8 + sw, yl * 0.98); c.stroke(); } c.restore(); path(); c.strokeStyle = OUTC; c.lineWidth = OWh; c.stroke(); };
   if (hd && hd.curtain && fz > -0.15) curtain();
   for (const b of puffs) if (puffZ(b) < 0.12) puff(b);

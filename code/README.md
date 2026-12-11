@@ -2,10 +2,10 @@
 
 No videos, voice files or photos are kept here, only code.
 
-- `stickman-renderer-eb/`: normal Stickman look (last used for Einstein's brain). Page `eb.html`.
+- `stickman-renderer-eb/`: normal Stickman look. Last used for Ang Babae sa Isawan Part 1 (page `ik.html`, files `*_ik*`); Einstein's brain is page `eb.html`.
 - `retro-lowpoly-renderer-hj/`: retro low poly look (last used for Ang Huling Jeep). Page `hj.html`; `t.html` + `film_test.js` for test shots.
 - `in-this-town-renderer-itt/`: blocky Roblox "In this town" look (new look test). Page `test.html`.
-- `queue/`: split the film into 128-frame pieces and render with two workers (`mkqueue_*.py`, `rqb*.sh`, `pop.py`).
+- `queue/`: split the film into 128-frame pieces and render with two workers (`mkqueue_*.py`, `rqb*.sh`, `pop.py`); `checkseg.sh` scans a finished piece for black or flash frames.
 
 How a video is built (details in the "how to make" notes):
 
