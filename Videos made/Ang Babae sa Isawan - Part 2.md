@@ -1,6 +1,6 @@
 ---
 name: Ang Babae sa Isawan - Part 2
-description: Kyle's own love story, part 2 of 3 (Stickman, Taglish, normal look): the first recess together, holding hands, walking her home, the nightly chats. Read before making Part 3.
+description: Kyle's own love story, part 2 of 4 (Stickman, Taglish, normal look): the first recess together, holding hands, walking her home, the nightly chats. Read before making Part 3.
 aliases: [Part 2 isawan, isawan part 2, gf story part 2]
 niche: "Stickman - true story (Taglish)"
 ---
@@ -11,7 +11,7 @@ niche: "Stickman - true story (Taglish)"
 **Caption:** Ang Babae sa Isawan (Part 2) #storytime #KwentongPinoy #hugot #reels (use #shorts instead of #reels on YouTube)  
 **Description line:** Totoong kwento ko 'to. Pinalitan ang ilang pangalan.
 
-**Notes:** Dec 11, 2026, about 113 s, Arcel voice. Follows [[Ang Babae sa Isawan - Part 1]]; Part 3 still to come from Kyle.
+**Notes:** Dec 11, 2026, about 113 s, Arcel voice. Follows [[Ang Babae sa Isawan - Part 1]]; continues in [[Ang Babae sa Isawan - Part 3]].
 - Kyle asked for Taglish, a fuller script ("binawasan ko yung time ko sa pag-hu-hustle") and a sweeter, kilig look, because he hopes she sees it on her FYP.
 - She is still only "siya" (Kyle: no nickname for now). Her name never appears; names on phone screens are blurred.
 - Her ate is Noah (the made-up name from Part 1).

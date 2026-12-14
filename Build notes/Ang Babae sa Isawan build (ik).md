@@ -1,7 +1,7 @@
 ---
 name: Ang Babae sa Isawan build (ik)
-description: Working notes from building "Ang Babae sa Isawan" Parts 1 and 2 (Stickman, normal look): files, world layout, kilig effects, what went wrong and how it was fixed. Read before making Part 3.
-aliases: [ik build, isawan build, p2 build]
+description: Working notes from building "Ang Babae sa Isawan" Parts 1-3 (Stickman, normal look): files, world layout, kilig effects, crowds, what went wrong and how it was fixed. Read before making Part 4.
+aliases: [ik build, isawan build, p2 build, p3 build]
 ---
 # ANG BABAE SA ISAWAN - Part 1 (Stickman, normal look) - Dec 11 2026
 Kyle's own love story told in Filipino, 3 parts; Part 1 voice = Arcel (ElevenLabs, made by Kyle). The voice matched the final script (aligner cost 2.8, 40 phrases = 40 beats).
@@ -39,3 +39,22 @@ Phone bubbles go in the top half of the screen so the captions never cover them.
 - Slow motion stretches key times: a key at T in slowed time arrives much later in real time, so put kilig beats (hand reach, hearts) early enough to land inside the shot.
 - Check corridor pillars before placing anyone near the railing; the first staging had a pillar between Kyle and her.
 - Sound: snd/sfx_p2_*.py + build_p2.sh; VG 0.9 gives -14.0 LUFS for this voice.
+
+# Part 3 (Dec 14 2026)
+Voice: voice/tight_p3.py -> voice/voice_p3.wav + timing_p3.js; 50 beats, voice ends 119.58 s, DUR 120.8 s = 3624 frames (28 pieces).
+Page p3.html = ik.html + timing_p3.js + paint/cast/sets of Part 2 (her building, her street, hearts) + paint_p3.js, cast_p3.js, sets_p3.js, film_p3_0-5.js, film_p3_end.js.
+Shape: 13 scenes, each ONE camera on a camPath (holds joined by glides), joins only between places/times: zoom, whip, tilt (new), varied.
+New sets (sets_p3.js): pBouquet (pink cone, roses, ribbon), pParol, pGarland, pXTree, pBalloons, pCeilFan, pMonobloc, pArmchair, pBill; classroom(T, cam, {party}); hbXmas (parols + garlands on her building); hbBack (far side of her yard: windows, trees, milk tea kiosk, banderitas); herPorch; roomCal (December calendar); mallIn (concourse, shops, 6 m tree, arcade with hoops/claws/cabinets); mallOut (dusk facade, MALL sign, plaza, big parol, tricycles).
+New helpers (film_p3_0.js): warpT (slow motion inside a shot; keys after it use W(t)), envMix (light that changes inside a shot), envClass/envParty/envMall/envDusk/envStreetPM, crowd extras xStand/xWalk/xDance, pTrike2 (tricycle with an open sidecar so a rider shows), bqHands/bqHandR, poses BQ/BQFACE/BQGIVE/HIDE/SHOWPH/TELL/HANDUP. legs() = multi-leg walks (film_p3_3.js).
+Cast (cast_p3.js): herParty and kyleP match Kyle's Dec 18 photo (her: white fur hat, maroon blouse with long sleeves and black collar, black skirt, white over-knee socks, black shoes; Kyle: white tee with short black sleeves, brown pants, white sneakers). 84 extras: xu0-27 (uniform), xp0-27 (party), xc0-27 (street/mall; kids xc2, xc9, xc15, xc22; grey-haired xc12, xc18).
+stick2d.js additions: hat type 'fur'; outfit.sleeve {col, len, w, cuff}, outfit.socks {col, u0, w}, outfit.shoes (+ shoeStripe); crowd(name, fn) shared layers; ?skip=a,b in the page URL hides crowd groups (debug).
+film_end.js: 'tilt' join (vertical whip, vertical motion blur). anim.js: look: [t, p] now works (before it gave NaN head turns).
+
+## Lessons from Part 3
+- Crowds: SPR_MAX is 16 layers. Put extras in crowd() groups (one shared layer per group) and keep the main cast solo. A group layer must sit at the NEAREST member's depth: every figure leaves a dark proxy in the 3D depth, and a layer behind those proxies shows as black silhouettes. Keep each group compact in depth (one row of seats, one walking lane).
+- Group by area and keep walkers' loop ends off screen; give long walking lanes phases so nobody passes right in front of the camera in a key hold.
+- The shared-layer painter can leave canvas state behind; flush2D resets it between members.
+- A camera gliding through a crowd (party dance floor) is fine for a moment; a camera holding next to someone is not. Check the glide midpoints too, not only the holds.
+- Gates and fence garlands: a camera going through her gate must pass through the opening, above the fence top, and away from the open leaves (gateFull opens them flat).
+- In 9:16 a hold can show only about 24 degrees across at fov 42; when three people must be in one hold, stage them on a line away from the camera or widen to fov 50.
+- Sound: snd/sfx_p3_*.py + build_p3.sh; VG 0.9 gives -14.1 LUFS.

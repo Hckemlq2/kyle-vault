@@ -1,0 +1,44 @@
+// ANG BABAE SA ISAWAN - PART 3 (0 .. 21.8 s): the hook on her second floor, Kyle today, the two of them on the yard bench.
+// Kyle's notes after Part 2: long scenes, ONE moving camera per place, a join only when the place or the time changes, people everywhere.
+'use strict';
+// her classmates on her floor (Dec 18): friends at her door, more people down the corridor
+function hbFloor2(T, cam, o) { o = o || {}; const Y = HB2.Y;
+  if (!o.noFriends) { xStand(XP(3), T, cam, [10.75, Y, -2.55], 1.9, { mood: 'chat', look: [11.9, 4.7, -3.3] }); xStand(XP(5), T, cam, [10.2, Y, -2.95], 1.6, { mood: 'chat', look: [10.75, 4.7, -2.55] }); }
+  crowd('f2a', () => { xStand(XP(8), T, cam, [6.7, Y, -3.9], 1.6, { mood: 'chat' }); xStand(XP(9), T, cam, [7.4, Y, -3.6], -1.4, { mood: 'chat' }); xStand(XP(12), T, cam, [7.0, Y, -2.6], 2.6, { mood: 'party' }); });
+  crowd('f2b', () => { xStand(XP(14), T, cam, [3.7, Y, -3.8], 1.3, { mood: 'chat' }); xStand(XP(15), T, cam, [4.4, Y, -3.4], -1.8, { mood: 'chat' }); xWalk(XP(17), T, cam, [-8, -3.1], [6.2, -3.1], { y: Y, ph: 0.3 }); xWalk(XP(18), T, cam, [6.2, -3.5], [-8, -3.5], { y: Y, ph: 0.7 }); }); }
+// ---- S0 "December eighteen. Birthday niya. Hindi ko alam, yun na pala yung huling araw na sobrang saya namin." (also the loop target)
+// her on her second floor with the pink bouquet by her face, golden light; the camera starts close and slowly pulls back out over the parapet: the building dressed for Christmas
+{ const C0 = CAM([13.5, 4.78, -2.5], [11.9, 4.42, -3.3], 36), C0b = CAM([13.38, 4.77, -2.56], [11.9, 4.43, -3.3], 35), C1 = CAM([13.3, 7.2, 1.7], [11.6, 4.35, -3.1], 38), C1b = CAM([13.35, 7.32, 1.95], [11.6, 4.33, -3.1], 38);
+  shot(0, (lt, u, T) => { const cam = camPath(lt, [{ a: -1.2, b: 2.3, c0: C0, c1: C0b }, { a: 5.9, b: 7.0, c0: C1, c1: C1b }]); const st = herBldg(T, cam, {}); hbXmas(T, cam, st.L);
+    const J = perform(CAST.herParty, T, cam, { at: HB2.HER, yaw: 1.05, keys: [[-9, BQFACE, { face: 'softsmile' }], [1.25, BQFACE, { face: 'kilig' }], [2.45, BQ, { face: 'happy', dur: 0.5 }], [4.3, BQ, { face: 'shy' }]], look: [[-9, [12.0, 4.1, -2.9]], [1.2, [13.4, 4.75, -2.55]]], bounce: [1.3] }); bqHands(J, 0.62, T < 2.45 ? 0.2 : 0.45);
+    hbFloor2(T, cam); p2Sparkle([11.95, 4.8, -3.15], T, cam, { n: 18, w: 1.3, h: 1.1, d: 0.6, size: 0.05 });
+    return { cam, env: envGold(st.L, { focus: dist(cam.eye, [11.9, 4.75, -3.3]), aperture: 0.08, shadowC: [11, 3.5, -3], shadowR: 8 }) }; }); }
+// ---- S1 "Ako nga pala si Kyle, and this is Part 3 ng story namin.": Kyle today at the corner by the isawan, December again: a parol on the stall, lights on the wall, people eating and passing
+{ const t0 = ph(3), tK = at('kyle'), tN = at('namin#2');
+  shot(t0, (lt, u, T) => { const cam = camPath(lt, [{ a: 0, b: 0.6, c0: CAM([2.1, 1.6, 2.6], [3.95, 1.35, -4.3], 44), c1: CAM([2.25, 1.58, 2.3], [4.0, 1.35, -4.25], 44) }, { a: 2.0, b: 4.4, c0: CAM([4.62, 1.48, -1.95], [5.28, 1.31, -3.65], 40), c1: CAM([4.72, 1.47, -2.2], [5.28, 1.32, -3.65], 39) }]);
+    const st = street(T, cam, { night: 1, plate: 0 }); manong(T, cam); pParol([3.75, 2.15, -4.55], 0.55, [1, 0.45, 0.5], T, cam, st.L); pGarland([-6, 2.35, -6.55], [-0.9, 2.35, -6.55], 40, 0.15, T, 1); pGarland([-0.4, 2.35, -6.55], [4.9, 2.35, -6.55], 40, 0.15, T, 1);
+    perform(CAST.kyle, T, cam, { at: KY_NOW, yaw: -0.3, talk: SAYS(3, 4), loud: LOUD, keys: [[-9, 'idle', { face: 'calm' }], [t0 + 0.1, 'wave', { face: 'smile' }], [tK + 0.35, 'explain', { face: 'calm' }], [tN - 0.2, 'clasp', { face: 'softsmile' }]], look: [[-9, cam.eye], [tN - 0.1, [2.0, 0.9, -4.5]]] });
+    { const J = perform(XC(3), T, cam, Object.assign({ keys: eatKeys(t0 - 1, 3, 'happy') }, HER_SIT, { yaw: 0.9 })); heldStick(J, 'isaw'); }
+    { const J = perform(XC(6), T, cam, Object.assign({ keys: eatKeys(t0 - 0.2, 3, 'calm') }, KY_SIT)); heldStick(J, 'bbq'); }
+    crowd('s1w', () => { xWalk(XC(7), T, cam, [10, -3.95], [-6, -3.95], { y: SW_, t0: t0 - 5.5, v: 1.3, once: 1 }); xWalk(XC(8), T, cam, [10.3, -4.3], [-5.7, -4.3], { y: SW_, t0: t0 - 5.5, v: 1.3, once: 1 }); xStand(XC(16), T, cam, [8.2, SW_, -4.7], -1.2, { mood: 'chat' }); xStand(XC(17), T, cam, [7.6, SW_, -4.9], 1.4, { mood: 'chat' }); });
+    crowd('s1f', () => { xWalk(XC(10), T, cam, [14, 4.4], [-8, 4.4], { y: SW_, ph: 0.4 }); xWalk(XC(11), T, cam, [-8, 4.8], [14, 4.8], { y: SW_, ph: 0.55 }); xStand(XC(13), T, cam, [0.4, SW_, 4.9], Math.PI, { mood: 'chat' }); xStand(XC(14), T, cam, [-0.2, SW_, 4.6], 2.2, { mood: 'chat' }); });
+    return { cam, env: envStreetN(st.L, { focus: dist(cam.eye, [5.3, 1.35, -3.62]), aperture: 0.08 }) }; }, { tr: 'zoom', d: 0.18, zin: 0.5, zout: 0.4 }); }
+// ---- S2 "Hindi na kami kasing sigla ng dati. Pero gumagawa kami ng paraan para tumagal kami. Minsan bumabalik yung dati. Pero after ilang araw, bumabalik din yung mga dating nangyayari."
+// her yard bench, one slow orbit: apart on their phones (cool light) -> he slides over and shows her something, they laugh (warm light comes back) -> the light cools, she drifts back to her phone
+{ const t0 = ph(5), tP = ph(6), tB = ph(7), tA = ph(8), KB = [-4.25, 0, 3.18], KB2 = [-3.62, 0, 3.18], HBn = [-2.75, 0, 3.18], CEN = [-3.45, 0.95, 3.2];
+  const orb = (phi, R, y) => [CEN[0] + R * Math.sin(phi), y, CEN[2] - R * Math.cos(phi)];
+  shot(t0, (lt, u, T) => { const phi = lerp(-0.6, 0.5, smooth(u)), R = 5.3 - 1.6 * smooth((T - tP) / 2.6) + 1.9 * smooth((T - tA) / 3.5), y = 1.15 - 0.05 * smooth((T - tB) / 1.5) + 0.2 * smooth((T - tA) / 3);
+    const cam = CAM(orb(phi, R, y), [CEN[0], 1.05, CEN[2]], 40); const st = herBldg(T, cam, {}); hbXmas(T, cam, st.L); hbBack(T, cam);
+    const kx = smooth((T - tP - 0.25) / 0.6) * (1 - smooth((T - tA - 1.2) / 0.7)), KP = V.lerp(KB, KB2, kx), warm = smooth((T - tB + 0.2) / 0.7) * (1 - smooth((T - tA - 0.2) / 1.2));
+    const JK = perform(CAST.kyleU, T, cam, { at: KP, yaw: Math.PI + 0.15, sit: { h: 0.45, fwd: 0.25 }, keys: [[-9, HOLD, { face: 'bored' }], [tP + 0.15, HOLD, { face: 'calm' }], [tP + 0.95, SHOWPH, { face: 'grin' }], [tB, 'laugh', { face: 'laugh' }], [tB + 0.9, 'laugh', { face: 'grin' }], [tA + 0.3, HOLD, { face: 'smile' }], [tA + 1.6, HOLD, { face: 'sad' }]], look: [[-9, null], [tP + 0.4, [-2.75, 0.95, 3.18]], [tA + 2.6, null]], bounce: [tB + 0.05, tB + 0.45] });
+    if (T < tP + 0.95 || T > tA + 0.3) phoneInHands(JK, 'p2_night', st.L, cam, { em: 0.5, glow: 0.1 }); else phoneAt(V.add(JK.armR, [0, 0.03, 0]), T < tB ? [-2.75, 1.15, 3.1] : V.add(JK.armR, [0, -1, -0.4]), 'p2_day', { em: 0.6 });
+    const JH = perform(CAST.her, T, cam, { at: HBn, yaw: Math.PI - 0.15, sit: { h: 0.45, fwd: 0.25 }, keys: [[-9, HOLD, { face: 'bored' }], [tP + 1.1, HOLD, { face: 'calm', lean: 0.1 }], [tB - 0.05, 'laugh', { face: 'laugh' }], [tB + 1.0, MOUTH, { face: 'kilig' }], [tA + 0.3, HOLD, { face: 'calm' }], [tA + 1.2, HOLD, { face: 'bored' }]], look: [[-9, null], [tP + 1.0, JK.armR], [tB + 0.2, [-3.6, 1.2, 3.18]], [tA + 0.6, null]], bounce: [tB + 0.1, tB + 0.5] });
+    if (T < tB - 0.05 || T > tA + 0.3) phoneInHands(JH, 'p2_night', st.L, cam, { em: 0.5, glow: 0.1 }); else phoneAt(V.add(JH.armR, [0, -0.02, 0]), V.add(JH.armR, [0, -1, -0.4]), 'p2_night', { em: 0.3 });
+    if (warm > 0.2) { p2Sparkle([-3.2, 1.2, 3.1], T, cam, { n: 14, w: 1.6, h: 1.0, d: 0.6, size: 0.05, a: warm }); p2Hearts([-3.2, 1.35, 3.1], T, cam, tB + 0.3, { n: 5, spread: 0.4, size: 0.07, rate: 0.5, a: 0.9 * warm }); }
+    // the yard full of students: a circle chatting, a pair, two on the grass, walkers both ways, a boy on the other bench
+    crowd('y1', () => { xStand(XU(1), T, cam, [-6.1, 0, 6.3], 2.0, { mood: 'chat', look: [-5.4, 1.2, 6.9] }); xStand(XU(2), T, cam, [-5.4, 0, 6.85], -2.6, { mood: 'chat' }); xStand(XU(4), T, cam, [-4.85, 0, 6.2], -1.4, { mood: 'listen' }); });
+    crowd('y2', () => { xStand(XU(6), T, cam, [-0.9, 0, 6.4], 2.3, { mood: 'chat' }); xStand(XU(7), T, cam, [-0.3, 0, 6.1], -2.3, { mood: 'chat' }); xStand(XU(10), T, cam, [-3.7, 0, 7.05], 0.1, { mood: 'calm', mute: 1 }); xStand(XU(11), T, cam, [-3.0, 0, 6.6], -0.2, { mood: 'chat' }); xStand(XU(23), T, cam, [-2.5, 0, 7.1], -0.6, { mood: 'chat' }); });
+    crowd('y3', () => { xWalk(XU(12), T, cam, [-14, 4.9], [6, 4.9], { ph: 0.15 }); xWalk(XU(13), T, cam, [6, 5.3], [-14, 5.3], { ph: 0.6 }); xWalk(XU(15), T, cam, [8, 9.6], [-16, 9.6], { ph: 0.35 }); xWalk(XU(16), T, cam, [-16, 10.1], [8, 10.1], { ph: 0.8 }); });
+    crowd('y4', () => { xStand(XU(18), T, cam, [-8.2, 0, 5.4], 1.2, { mood: 'calm' }); xStand(XU(19), T, cam, [-7.6, 0, 5.8], -2.0, { mood: 'chat' }); xStand(XU(20), T, cam, [0.6, 0, 5.2], -1.0, { mood: 'chat' }); xStand(XU(21), T, cam, [1.1, 0, 5.6], -2.5, { mood: 'listen' }); });
+    const eC = envCool(st.L, { focus: dist(cam.eye, CEN), aperture: 0.06 }), eW = envGold(st.L, { focus: dist(cam.eye, CEN), aperture: 0.07 });
+    return { cam, env: envMix(eC, eW, warm) }; }, { tr: 'whip', dir: 1, d: 0.17, th: 0.5 }); }

@@ -7,8 +7,13 @@
 'use strict';
 const sprCv = []; for (let i = 0; i < SPR_MAX; i++) { const c = document.createElement('canvas'); c.width = W; c.height = H; sprCv.push(c); }
 const SPR = [], Q2D = [];
-function sprBegin() { SPR.length = 0; Q2D.length = 0; }
-function sprLayer(cen, z) { if (SPR.length >= SPR_MAX) return null; const cv = sprCv[SPR.length]; const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); c.lineCap = 'round'; c.lineJoin = 'round'; c.globalAlpha = 1; c.filter = 'none'; SPR.push({ cv, cen, z }); return c; }
+// crowds: inside crowd(name, fn) every figure is painted into one shared layer (one depth for the whole group), so a scene can hold many more people
+let SPR_GROUP = null; const SPR_GROUPS = {};
+const _CSKIP = (new URLSearchParams(location.search).get('skip') || '').split(',');   // debug: ?skip=a,b hides those crowd groups
+function crowd(name, fn) { if (_CSKIP.includes(name)) return; SPR_GROUP = name; try { fn(); } finally { SPR_GROUP = null; } }
+function sprBegin() { SPR.length = 0; Q2D.length = 0; for (const k in SPR_GROUPS) delete SPR_GROUPS[k]; }
+function sprLayer(cen, z) { if (SPR_GROUP && SPR_GROUPS[SPR_GROUP]) { const g = SPR_GROUPS[SPR_GROUP]; g.n++; g.ent.z = Math.min(g.ent.z, z); return g.c; }   // the nearest member's depth: each person also leaves a flat dark proxy in the 3D depth, so the layer must sit in front of all of them
+  if (SPR.length >= SPR_MAX) return null; const cv = sprCv[SPR.length]; const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); c.lineCap = 'round'; c.lineJoin = 'round'; c.globalAlpha = 1; c.filter = 'none'; const ent = { cv, cen, z }; SPR.push(ent); if (SPR_GROUP) SPR_GROUPS[SPR_GROUP] = { ent, c, n: 1, zs: z }; return c; }
 const OUTC = '#2a1a17', LIMBC = '#261714', SKINC = '#f8f5f1', MPI = Math.PI;
 const HAIRS = { black: { base: '#241b19', hi: '#5a4640' }, grey: { base: '#b9b7b3', hi: '#efedea' }, white: { base: '#d6d4cf', hi: '#ffffff' }, brown: { base: '#5b3c28', hi: '#93684b' }, dark: { base: '#3a2a20', hi: '#71543f' }, ink: { base: '#14121a', hi: '#4b4a63' } };
 function blobPath(c, cx, cy, r, seed, amp) { c.beginPath(); const n = 44; for (let i = 0; i <= n; i++) { const a = i / n * MPI * 2; const rr = r * (1 + amp * (Math.sin(a * 3 + seed * 1.7) * 0.6 + Math.sin(a * 5 + seed * 3.1) * 0.4)); const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr; if (i) c.lineTo(x, y); else c.moveTo(x, y); } c.closePath(); }
@@ -191,8 +196,12 @@ function keyLight2D(cm, env, p) { const lum = c => (c[0] + c[1] + c[2]) / 3; let
 // o (the character): { face (name or object), hair: { style, col, bun: { az, el, r, pin }, puffs: [{ az, el, r, fluff }], hat: { type: 'brim' | 'cap', col, band, ... } } or an old style name, outfit (name or object),
 //                      feat: face extras { brows (always drawn), browW, browL, browUp, browCol, stache, glasses, stubble, wr, blush, glint, eyeS }, skin, seed, lag: [x, y, z] world offset the hair / hat trails by, layers: 2 }
 // J: joints from stickman({ flat2d: 1 }).  Queued; painted by flush2D just before the scene is rendered.
-function stick2D(o, J, cam) { Q2D.push({ o, J, cam }); }
-function flush2D(cam, env) { const e = Object.assign({}, ENV2, env); for (const q of Q2D) paintStick(q.o, q.J, q.cam || cam, e); Q2D.length = 0; }
+function stick2D(o, J, cam) { Q2D.push({ o, J, cam, g: SPR_GROUP }); }
+// crowd members share one layer per group: paint each group far to near so nearer people overlap farther ones
+function flush2D(cam, env) { const e = Object.assign({}, ENV2, env), d = q => { const c = (q.cam || cam).eye, h = q.J.head; return (h[0] - c[0]) ** 2 + (h[1] - c[1]) ** 2 + (h[2] - c[2]) ** 2; };
+  const solo = Q2D.filter(q => !q.g), grp = Q2D.filter(q => q.g).sort((a, b) => d(b) - d(a));
+  for (const q of solo) paintStick(q.o, q.J, q.cam || cam, e); for (const q of grp) { SPR_GROUP = q.g; try { paintStick(q.o, q.J, q.cam || cam, e); } finally { SPR_GROUP = null; const g = SPR_GROUPS[q.g];   // a shared layer: drop whatever clip / transform the painter left behind before the next person
+      if (g) { const c = g.c; for (let i = 0; i < 64; i++) c.restore(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.filter = 'none'; c.lineCap = 'round'; c.lineJoin = 'round'; } } } Q2D.length = 0; }
 { const _rs = renderScene; renderScene = function (cam, env, time) { flush2D(cam, env || {}); _rs(cam, env, time); }; }
 function paintStick(o, J, cam, env) { const cm = camMats(cam), Vm = cm.VP, K = (H / 2) / Math.tan(cm.fovy / 2);
   const pr = p => { const x = Vm[0] * p[0] + Vm[4] * p[1] + Vm[8] * p[2] + Vm[12], y = Vm[1] * p[0] + Vm[5] * p[1] + Vm[9] * p[2] + Vm[13], w = Vm[3] * p[0] + Vm[7] * p[1] + Vm[11] * p[2] + Vm[15]; return [(x / w * 0.5 + 0.5) * W, (1 - (y / w * 0.5 + 0.5)) * H, w]; };
@@ -207,9 +216,14 @@ function paintStick(o, J, cam, env) { const cm = camMats(cam), Vm = cm.VP, K = (
   const KL = keyLight2D(cm, env, J.neck), shd = a => `rgba(64,58,84,${a})`;
   // ---------------- limbs: one smooth curve each
   const curve = (c, L) => { const a = pr(L.a), q = pr(L.c || L.j), t = pr(L.t); c.strokeStyle = LIMBC; c.lineWidth = LW; c.lineCap = 'round'; c.beginPath(); c.moveTo(a[0], a[1]); if (L.c) c.quadraticCurveTo(q[0], q[1], t[0], t[1]); else { c.lineTo(q[0], q[1]); c.lineTo(t[0], t[1]); } c.stroke(); return { a, t }; };
-  for (const L of J.legs) { const q = curve(cB, L); const fp = pr(V.add(L.t, V.mul(L.f, 0.1))); let dx = fp[0] - q.t[0], dy = fp[1] - q.t[1]; const dl = Math.hypot(dx, dy), len = D.HD * 0.17 * ppm; if (dl < 0.045 * ppm) { dx = L.s * 0.94; dy = 0.34; } else { dx /= dl; dy /= dl; }
-    cB.fillStyle = LIMBC; cB.beginPath(); cB.ellipse(q.t[0] + dx * len * 0.4, q.t[1] + dy * len * 0.4, len * 0.6, LW * 0.85, Math.atan2(dy, dx), 0, 7); cB.fill(); }
-  const arm = (c, L) => { const q = curve(c, L); const hr = Math.max(3, 0.06 * D.HD * K / Math.max(0.2, q.t[2])); c.fillStyle = LIMBC; c.beginPath(); c.arc(q.t[0], q.t[1], hr, 0, 7); c.fill();
+  // cloth over a limb (sleeves, socks): a thick coloured band along part of the same curve, outlined
+  const _lp = (L, u) => { const a = pr(L.a), q = pr(L.c || L.j), t = pr(L.t); if (L.c) { const v = 1 - u; return [v * v * a[0] + 2 * v * u * q[0] + u * u * t[0], v * v * a[1] + 2 * v * u * q[1] + u * u * t[1]]; } const s2 = u < 0.5 ? u * 2 : u * 2 - 1, A = u < 0.5 ? a : q, B2 = u < 0.5 ? q : t; return [A[0] + (B2[0] - A[0]) * s2, A[1] + (B2[1] - A[1]) * s2]; };
+  const cover = (c, L, u0, u1, col, w, cuff) => { const pts = []; for (let i = 0; i <= 12; i++) pts.push(_lp(L, u0 + (u1 - u0) * i / 12)); const path = () => { c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (const p of pts) c.lineTo(p[0], p[1]); };
+    c.lineCap = 'round'; c.lineJoin = 'round'; path(); c.strokeStyle = OUTC; c.lineWidth = w + OW * 1.1; c.stroke(); path(); c.strokeStyle = col; c.lineWidth = w; c.stroke();
+    if (cuff) { const p = pts[pts.length - 1], q2 = pts[pts.length - 3]; c.beginPath(); c.moveTo(q2[0], q2[1]); c.lineTo(p[0], p[1]); c.strokeStyle = cuff; c.lineWidth = w * 0.92; c.stroke(); } };
+  for (const L of J.legs) { if (fit.socks) { curve(cB, L); cover(cB, L, fit.socks.u0 === undefined ? 0.45 : fit.socks.u0, 0.98, fit.socks.col, LW * (fit.socks.w || 2.1)); } const q = fit.socks ? { t: pr(L.t) } : curve(cB, L); const fp = pr(V.add(L.t, V.mul(L.f, 0.1))); let dx = fp[0] - q.t[0], dy = fp[1] - q.t[1]; const dl = Math.hypot(dx, dy), len = D.HD * 0.17 * ppm; if (dl < 0.045 * ppm) { dx = L.s * 0.94; dy = 0.34; } else { dx /= dl; dy /= dl; }
+    cB.fillStyle = fit.shoes || LIMBC; cB.beginPath(); cB.ellipse(q.t[0] + dx * len * 0.4, q.t[1] + dy * len * 0.4, len * (fit.shoes ? 0.72 : 0.6), LW * (fit.shoes ? 1.25 : 0.85), Math.atan2(dy, dx), 0, 7); cB.fill(); if (fit.shoes) { cB.strokeStyle = OUTC; cB.lineWidth = OW * 0.6; cB.stroke(); if (fit.shoeStripe) { cB.strokeStyle = fit.shoeStripe; cB.lineWidth = Math.max(1.2, LW * 0.45); cB.beginPath(); cB.moveTo(q.t[0] + dx * len * 0.1, q.t[1] + dy * len * 0.1 - LW * 0.3); cB.lineTo(q.t[0] + dx * len * 0.6, q.t[1] + dy * len * 0.6 + LW * 0.3); cB.stroke(); } } }
+  const arm = (c, L) => { const q = curve(c, L); if (fit.sleeve) cover(c, L, 0.0, fit.sleeve.len, fit.sleeve.col, LW * (fit.sleeve.w || 2.4), fit.sleeve.cuff); const hr = Math.max(3, 0.06 * D.HD * K / Math.max(0.2, q.t[2])); c.fillStyle = LIMBC; c.beginPath(); c.arc(q.t[0], q.t[1], hr, 0, 7); c.fill();
     if (L.fg) { const d = L.fg === 1 ? [0, -1] : L.fg; c.lineWidth = LW * 0.9; c.beginPath(); c.moveTo(q.t[0], q.t[1]); c.lineTo(q.t[0] + d[0] * hr * 2.6, q.t[1] + d[1] * hr * 2.6); c.stroke(); } };
   const dOf = L => (pr(L.t)[2] + pr(L.c || L.j)[2]) / 2, behind = L => dOf(L) > wT + 0.03, over = L => pr(L.t)[2] < hc[2] - 0.1 && !behind(L);
   for (const L of J.arms) if (behind(L)) arm(cB, L);
@@ -266,6 +280,12 @@ function paintStick(o, J, cam, env) { const cm = camMats(cam), Vm = cm.VP, K = (
     c.restore(); }
   if (hd && hd.curtain && fz <= -0.15) curtain();
   // hat
+  // a fluffy fur hat: a puffy dome pulled down to the brows, scalloped edge, fur strokes
+  if (hat && hat.type === 'fur') { c.save(); lagT(0.3); const ln = az => HAIRDEF.cap.line(az) - 0.1 - 0.12 * Math.min(1, Math.abs(az) / 2.2), sp = a => 0.03 * Math.abs(Math.sin(a * 11)), path = () => capPath(c, rx * 1.1, ry * 1.07, psi, phi, ln, 0.2, sp);
+    path(); c.fillStyle = hat.col; c.fill(); c.save(); path(); c.clip(); const r = rng(17); c.lineWidth = Math.max(1, rx * 0.022);
+    for (let i = 0; i < 70; i++) { const x = (r() - 0.5) * rx * 2.5, y = -ry * (0.15 + r() * 1.15); c.strokeStyle = r() < 0.55 ? (hat.fur || 'rgba(140,128,118,0.3)') : 'rgba(255,255,255,0.55)'; c.beginPath(); c.arc(x, y, rx * (0.05 + r() * 0.07), r() * 6.3, r() * 6.3 + 1.7); c.stroke(); }
+    const g = c.createRadialGradient(-rx * 0.35, -ry * 1.0, rx * 0.1, 0, -ry * 0.5, rx * 1.4); g.addColorStop(0, 'rgba(255,255,255,0.35)'); g.addColorStop(1, 'rgba(90,80,90,0.22)'); c.fillStyle = g; c.fillRect(-rx * 1.6, -ry * 1.6, rx * 3.2, ry * 1.6); c.restore();
+    path(); c.strokeStyle = OUTC; c.lineWidth = OWh; c.stroke(); c.restore(); }
   if (hat && hat.type === 'cap') { c.save(); lagT(0.3); const ln = HAIRDEF.cap.line, d = headDir(0, Math.asin(ln(0)) - 0.06, psi, phi);
     if (d.z > -0.3) { const vx = d.x * rx * 1.2, vy = -d.y * ry - rx * 0.01, hw = rx * (0.66 * Math.abs(Math.cos(psi)) + 0.4 * Math.abs(Math.sin(psi))), hh = rx * (0.115 + 0.05 * Math.abs(Math.sin(psi))); c.beginPath(); c.ellipse(vx, vy, hw, hh, Math.sin(psi) * 0.16, 0, 7); c.fillStyle = hat.visor || hat.col; c.fill(); c.strokeStyle = OUTC; c.lineWidth = OWh; c.stroke(); }
     const path = () => capPath(c, rx, ry, psi, phi, ln, 0.085); path(); c.fillStyle = hat.col; c.fill(); c.save(); path(); c.clip(); c.strokeStyle = 'rgba(28,18,14,0.3)'; c.lineWidth = Math.max(1.2, rx * 0.03); for (const k of [-0.75, 0, 0.75]) { const b = k + psi; if (Math.cos(b) < 0) continue; c.beginPath(); c.moveTo(Math.sin(b) * rx * 0.94, -ry * 0.4); c.quadraticCurveTo(Math.sin(b) * rx * 0.7, -ry * 0.95, 0, -ry * 1.1); c.stroke(); }

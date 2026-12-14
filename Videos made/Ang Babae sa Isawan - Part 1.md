@@ -1,6 +1,6 @@
 ---
 name: Ang Babae sa Isawan - Part 1
-description: Kyle's own love story, part 1 of 3 (Stickman, Filipino, normal look): how he first saw her at the isawan by the school. Read before making Part 2 or 3.
+description: Kyle's own love story, part 1 of 4 (Stickman, Filipino, normal look): how he first saw her at the isawan by the school. Read before making the later parts.
 aliases: [Ang Babae sa Isawan, isawan story, gf story, Part 1 isawan]
 niche: "Stickman - true story (Filipino)"
 ---
@@ -11,7 +11,7 @@ niche: "Stickman - true story (Filipino)"
 **Caption:** Ang Babae sa Isawan (Part 1) #storytime #KwentongPinoy #hugot #reels (use #shorts instead of #reels on YouTube)  
 **Description line:** Totoong kwento ko 'to. Pinalitan ang ilang pangalan.
 
-**Notes:** Dec 11, 2026, about 69 s, Arcel voice. Kyle's own story with his ex-girlfriend (they broke up a year ago); part 1 of 3. Next: [[Ang Babae sa Isawan - Part 2]]; Part 3 still to come from Kyle.
+**Notes:** Dec 11, 2026, about 69 s, Arcel voice. Kyle's own story with his ex-girlfriend (they broke up a year ago); part 1 of 4. Next: [[Ang Babae sa Isawan - Part 2]], then [[Ang Babae sa Isawan - Part 3]].
 - Her name is kept out of the script: she is "siya" / "kapatid ni Noah". Kyle chose to keep her as "siya" in Part 2 too (no nickname for now).
 - "Noah" is a made-up name Kyle chose for the classmate (a girl, her sister).
 - Kyle's rules for this series: no "May Part 2 pa 'to. Sa akin ka na lang sumunod." ending; the friend's line is "Noah! Reto daw si Kyle sa kapatid mo, sabi ni Kyle!" and Kyle answers "Uy, hindi ah! Wala akong sinabing ganun!"

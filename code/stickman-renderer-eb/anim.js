@@ -108,7 +108,7 @@ function solveChar(ch, Tq, T, cam, o) { const seed = ch.seed || 1, s = ch.s || 1
   if (!o.noBlink && blinkAt(Tq, seed) && (face.eye === undefined || face.eye === 'dot' || face.eye === 'half' || face.eye === 'wide')) face.eye = 'blink';
   // looking at something
   const camYaw = Math.atan2(cam.eye[0] - x, cam.eye[2] - z); let lk = 0;
-  if (o.look) { const keys = Array.isArray(o.look[0]) || o.look[0] === null ? o.look : [[-1e9, o.look]]; let i = 0; while (i + 1 < keys.length && keys[i + 1][0] <= Tq) i++; const ya = p => p ? lookYaw([x, 0, z], yaw + P.twist, p) : 0;
+  if (o.look) { const keys = Array.isArray(o.look[0]) || o.look[0] === null ? o.look : (o.look.length === 2 && (Array.isArray(o.look[1]) || o.look[1] === null)) ? [o.look] : [[-1e9, o.look]]; let i = 0; while (i + 1 < keys.length && keys[i + 1][0] <= Tq) i++; const ya = p => p ? lookYaw([x, 0, z], yaw + P.twist, p) : 0;
     const a1 = ya(keys[i][1]), a0 = i > 0 ? ya(keys[i - 1][1]) : a1; lk = a0 + (a1 - a0) * (i > 0 ? snapK(Tq - keys[i][0], 0.24) : 1); P.hy += lk; P.twist += lk * 0.22; P.hy -= lk * 0.22; if (keys[i][1]) face.lx = clamp((face.lx || 0) + lk * 40, -60, 60); }
   if (wk) { P.lean += 0.07 * wa; P.twist += clamp(_wrap(camYaw - yaw), -0.45, 0.45) * wa; P.aL = [P.aL[0], P.aL[1] + 0.06 * wa, P.aL[2] - 0.36 * wk.swing]; P.aR = [P.aR[0], P.aR[1] + 0.06 * wa, P.aR[2] + 0.36 * wk.swing]; dy += wk.dy; P.hr += 0.03 * wk.swing; }
   // cheat: never let the face turn fully into profile unless the figure really looks away from the camera

@@ -175,7 +175,7 @@ void main(){ float z0 = linZ(texture(uDepth, vUV).r); float c0 = coc(z0); vec2 p
   o = vec4(s/w, c0); }`);
 const P_COMP = compile(FS_VS, `#version 300 es
 precision highp float; precision highp sampler2DArray; precision highp sampler2DShadow; in vec2 vUV; uniform sampler2D uTex, uDof, uAO, uVol, uB0, uB1, uB2, uB3;
-uniform sampler2DArray uSpr; uniform sampler2D uDepthC; uniform sampler2DShadow uShadowC; uniform int uNumSpr; uniform vec4 uSprA[8];
+uniform sampler2DArray uSpr; uniform sampler2D uDepthC; uniform sampler2DShadow uShadowC; uniform int uNumSpr; uniform vec4 uSprA[16];
 uniform mat4 uLightVPC; uniform vec3 uSunColC, uAmbC; uniform vec4 uProjC; uniform int uNumPLC; uniform vec4 uPLPosC[16]; uniform vec4 uPLColC[16];
 uniform float uExposure, uSat, uContrast, uBloom, uVig, uGrain, uTime, uCA, uAOAmt, uVolAmt; uniform vec3 uTint, uShadowTint, uHiTint;
 ${GL2_COMMON} out vec4 o;
@@ -193,7 +193,7 @@ void main(){ vec2 cc = vUV-0.5; float r2 = dot(cc, cc); vec2 off = cc*uCA*r2;
   float volK = 1.0;
   if (uNumSpr > 0) { vec2 suv = vec2(vUV.x, 1.0-vUV.y); vec2 dpx = 0.5/vec2(textureSize(uDepthC, 0));
     float z0 = linZc(texture(uDepthC, vUV+dpx).r), z1 = linZc(texture(uDepthC, vUV+vec2(-dpx.x, dpx.y)).r), z2 = linZc(texture(uDepthC, vUV+vec2(dpx.x, -dpx.y)).r), z3 = linZc(texture(uDepthC, vUV-dpx).r);
-    for (int i = 0; i < 8; i++) { if (i >= uNumSpr) break; vec4 sp = texture(uSpr, vec3(suv, float(i))); if (sp.a < 0.004) continue; float zs = uSprA[i].w;
+    for (int i = 0; i < 16; i++) { if (i >= uNumSpr) break; vec4 sp = texture(uSpr, vec3(suv, float(i))); if (sp.a < 0.004) continue; float zs = uSprA[i].w;
       float vis = (step(zs, z0)+step(zs, z1)+step(zs, z2)+step(zs, z3))*0.25; if (vis <= 0.0) continue;
       vec3 c = toLin(sp.rgb/sp.a)*sprLight(uSprA[i].xyz); float a = sp.a*vis; col = mix(col, c, a); volK = mix(volK, clamp(zs/max(z0, 0.01), 0.0, 1.0), a); } }
   col += texture(uVol, vUV).rgb*uVolAmt*volK;
@@ -236,7 +236,7 @@ function camMats(cam) { const asp = W/H, near = cam.near || 0.08, far = cam.far 
   if (cam.roll) { const r = V.norm(V.cross(fwd, up)); up = V.add(V.mul(up, Math.cos(cam.roll)), V.mul(r, Math.sin(cam.roll))); }
   const view = M.look(cam.eye, cam.target, up); return { proj, view, VP: M.mul(proj, view), near, far, fovy, asp, fwd, right: [view[0], view[4], view[8]], up: [view[1], view[5], view[9]] }; }
 // 2D character layers: full-frame drawings, each with one depth and one light value, composited over the 3D picture in the final pass
-const SPR_MAX = 8; const sprTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D_ARRAY, sprTex); gl.texImage3D(gl.TEXTURE_2D_ARRAY, 0, gl.RGBA, W, H, SPR_MAX, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+const SPR_MAX = 16; const sprTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D_ARRAY, sprTex); gl.texImage3D(gl.TEXTURE_2D_ARRAY, 0, gl.RGBA, W, H, SPR_MAX, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
 gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 function renderScene(cam, envIn, time) {
   const env = Object.assign({}, ENV2, envIn);
@@ -292,7 +292,7 @@ function renderScene(cam, envIn, time) {
   gl.useProgram(P_COMP.p); u = P_COMP.u; bindT(P_COMP, 'uTex', 0, colTex); bindT(P_COMP, 'uDof', 1, dofT.t); bindT(P_COMP, 'uAO', 2, aoA.t); bindT(P_COMP, 'uVol', 3, volA.t); BM.forEach((lv, i) => bindT(P_COMP, 'uB' + i, 4 + i, lv.a.t));
   gl.uniform1f(u.uExposure, env.exposure); gl.uniform1f(u.uSat, env.sat); gl.uniform1f(u.uContrast, env.contrast); gl.uniform1f(u.uBloom, env.bloom); gl.uniform1f(u.uVig, env.vig); gl.uniform1f(u.uGrain, env.grain); gl.uniform1f(u.uTime, time); gl.uniform1f(u.uCA, env.ca);
   gl.uniform1f(u.uAOAmt, env.ao); gl.uniform1f(u.uVolAmt, env.vol); u3(u.uTint, env.tint); u3(u.uShadowTint, env.shadowTint); u3(u.uHiTint, env.hiTint);
-  const sprs = (typeof SPR !== 'undefined') ? SPR.slice().sort((a, b) => b.z - a.z) : []; const sa = new Float32Array(32);
+  const sprs = (typeof SPR !== 'undefined') ? SPR.slice().sort((a, b) => b.z - a.z) : []; const sa = new Float32Array(64);
   if (sprs.length) { gl.activeTexture(gl.TEXTURE8); gl.bindTexture(gl.TEXTURE_2D_ARRAY, sprTex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     sprs.forEach((sp, i) => { gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, W, H, 1, gl.RGBA, gl.UNSIGNED_BYTE, sp.cv); sa.set([sp.cen[0], sp.cen[1], sp.cen[2], sp.z], i*4); }); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); }
   bindT(P_COMP, 'uSpr', 8, sprTex, gl.TEXTURE_2D_ARRAY); bindT(P_COMP, 'uDepthC', 9, depTex); bindT(P_COMP, 'uShadowC', 10, shTex);
