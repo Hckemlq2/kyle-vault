@@ -55,6 +55,11 @@ film_end.js: 'tilt' join (vertical whip, vertical motion blur). anim.js: look: [
 - Group by area and keep walkers' loop ends off screen; give long walking lanes phases so nobody passes right in front of the camera in a key hold.
 - The shared-layer painter can leave canvas state behind; flush2D resets it between members.
 - A camera gliding through a crowd (party dance floor) is fine for a moment; a camera holding next to someone is not. Check the glide midpoints too, not only the holds.
-- Gates and fence garlands: a camera going through her gate must pass through the opening, above the fence top, and away from the open leaves (gateFull opens them flat).
-- In 9:16 a hold can show only about 24 degrees across at fov 42; when three people must be in one hold, stage them on a line away from the camera or widen to fov 50.
+- Gates and fence garlands: a camera going through her gate must pass through the opening at chest height (a waypoint hold in the gate centre), never skim the fence top; gateFull swings the leaves outward onto the sidewalk.
+- Holds looking over a fence look bad (the fence fills the lower half and people peek over it). Stage the scene to face a camera INSIDE the yard: the porch couple sits side by side facing +x, the camera holds at the yard's east side, then dollies back toward x 5 for the four-person wide.
+- In 9:16 a hold can show only about 24 degrees across at fov 42; when three or four people must be in one hold, pull the camera back, spread them across the camera's right axis (not along its view), and widen to fov 50.
+- People who look at someone away from the camera show the back of their head: give them a body yaw toward the camera and let the look turn only the head.
+- herStreet takes noBike to hide the yard motorbike when it blocks a hold.
+- A glide whose target sweeps across a big prop close by (the 6 m mall tree) fills whole frames with it (dark green). When the cast also has to jump to a new spot, that is a time skip: split the scene into two shots with a join instead of hiding the jump behind the prop.
+- A phone insert can't be reached by gliding into his eyes: the camera passes through his head and the dark depth proxy (black frames). Hold the phone low at his side and look at it from beside him with a long lens (fov 15); put his hands at the phone's lower corners, behind it, so the clock stays readable.
 - Sound: snd/sfx_p3_*.py + build_p3.sh; VG 0.9 gives -14.1 LUFS.

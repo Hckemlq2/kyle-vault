@@ -12,7 +12,7 @@ niche: "Stickman - true story (Taglish)"
 **Description line:** Totoong kwento ko 'to. Pinalitan ang ilang pangalan.
 
 **Notes:** Dec 14, 2026, about 121 s, Arcel voice (Kyle's MP3 matched the script). Follows [[Ang Babae sa Isawan - Part 2]]; Part 4 (the ending, with the letter scene) is written and waits for Kyle's MP3.
-- First video made with Kyle's feedback on Part 2: more people in every scene, long scenes with ONE moving camera, a transition only when the place or the time changes. 13 scenes in 121 s (Part 2 had about 40 shots).
+- First video made with Kyle's feedback on Part 2: more people in every scene, long scenes with ONE moving camera, a transition only when the place or the time changes. 13 scenes in 121 s (Part 2 had about 40 shots); only the mall has two shots, joined by a zoom where time passes (the photo at the tree, then the arcade).
 - Opens on the emotional line (Dec 18, "yun na pala yung huling araw na sobrang saya namin") and ends on his chat "Okay lang ba tayo?", then loops to the opening picture of her with the bouquet.
 - She is still only "siya"; her name never appears. Her ate is Noah (made-up name). Her ate's boyfriend has no name.
 - Outfits on Dec 18 match the photo Kyle sent of that day (the photo itself is not kept): she wears a white fur hat over her bob, a maroon ruffled blouse with long sleeves and a black collar, a black flared skirt, white over-the-knee socks and black shoes; Kyle wears a white tee with short black sleeves and a small round badge, brown cargo pants and white sneakers with a blue stripe.
