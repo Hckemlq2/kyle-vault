@@ -3,16 +3,16 @@
 'use strict';
 // ---- S3 "Napag-usapan namin kung kailan ako magpapakilala sa parents niya, kasi malapit na yung birthday niya."
 // his room at night: him in bed on his phone -> the camera slips into the phone (kailan? / sa bday ko na lang, dec 18 / sige!) -> it turns to the calendar on the wall: the 18th, circled with a heart
-{ const t0 = ph(9), tQ = at('kailan') - 0.1, tB = at('parents') - 0.05, tS = at('kasi') - 0.05, tC = at('malapit'), CAL = [1.955, 1.92, -0.25];
+{ const t0 = ph(9), tQ = at('kailan') - 0.1, tB = at('parents') - 0.05, tS = at('niya#2') + 0.15, tC = at('malapit'), CAL = [-1.955, 1.6, -0.2];
   shot(t0, (lt, u, T) => { const cam = camPath(lt, [{ a: 0, b: 0.45, c0: CAM([0.45, 1.36, 0.25], [-1.38, 1.05, -1.15], 44), c1: CAM([0.3, 1.35, 0.15], [-1.38, 1.06, -1.15], 43) },
-      { a: 1.05, b: tC - 0.55 - t0, c0: CAM(V.lerp(PH_EYE, ROOM.PHONE_I, 0.12), V.add(ROOM.PHONE_I, [0, 0.012, 0]), 36), c1: CAM(V.lerp(PH_EYE, ROOM.PHONE_I, 0.22), V.add(ROOM.PHONE_I, [0, 0.008, 0]), 36) },
-      { a: tC + 0.25 - t0, b: 5.6, c0: CAM([0.55, 1.82, -0.05], CAL, 40), c1: CAM([0.9, 1.86, -0.15], CAL, 40) }]);
-    const st = room(T, cam, { night: 1 }); roomCal();
+      { a: 1.05, b: tC - 0.1 - t0, c0: CAM(V.lerp(PH_EYE, ROOM.PHONE_I, 0.12), V.add(ROOM.PHONE_I, [0, 0.012, 0]), 36), c1: CAM(V.lerp(PH_EYE, ROOM.PHONE_I, 0.22), V.add(ROOM.PHONE_I, [0, 0.008, 0]), 36) },
+      { a: tC + 0.4 - t0, b: 5.6, c0: CAM([-1.02, 1.52, -0.52], CAL, 44), c1: CAM([-1.2, 1.56, -0.42], CAL, 42) }]);
+    const st = room(T, cam, { night: 1 }); roomCal({ west: 1 });
     const J = perform(CAST.kyleH, T, cam, Object.assign({ keys: [[-9, HOLDT(0), { face: 'calm' }], [tQ - 0.6, HOLDT(Math.sin(stepT(T, 15) * 31) * 0.035), { face: 'nervous' }], [tQ + 0.3, HOLD, { face: 'nervous' }], [tB + 0.3, HOLD, { face: 'wide' }], [tB + 0.8, HOLD, { face: 'kilig' }], [tC, HUG, { face: 'kilig' }]], bounce: [tB + 0.8] }, IN_BED));
     if (T < tC) ikPhone(ROOM.PHONE_I, PH_R, 'p2_night', { em: 0.2, ov: [{ tex: 'p3_b_kailan', x: 0, y: 0.27, w: 0.98, h: 0.108, s: pop(T, tQ) }, { tex: 'p3_b_bday', x: 0, y: 0.15, w: 0.98, h: 0.108, s: pop(T, tB) }, { tex: 'p3_b_sige', x: 0, y: 0.03, w: 0.98, h: 0.108, s: pop(T, tS) }], thumbs: typeThumbs(T, T > tQ - 0.6 && T < tQ || T > tS - 0.5 && T < tS), glow: 0.3, L: st.L, cam });
     else phoneInHands(J, 'p2_night', st.L, cam, { glow: 0.6 });
-    if (T > tC) { p2Hearts([1.88, 1.82, -0.25], T, cam, tC + 0.35, { n: 6, spread: 0.22, size: 0.06, rise: 0.4, rate: 0.5 }); p2Sparkle([1.9, 1.92, -0.25], T, cam, { n: 8, w: 0.3, h: 0.45, d: 0.1, size: 0.035, seed: 12 }); }
-    const ph0 = lt > 0.6 && T < tC + 0.2; return { cam, env: ph0 ? envPhoneN(st.L, { focus: dist(cam.eye, ROOM.PHONE_I) }) : envRoomN(st.L, { focus: T > tC ? dist(cam.eye, CAL) : dist(cam.eye, [-1.38, 1.15, -1.15]), aperture: 0.06 }) }; }, { tr: 'tilt', dir: -1, d: 0.18, th: 0.45 }); }
+    if (T > tC) { p2Hearts([-1.88, 1.52, -0.2], T, cam, tC + 0.45, { n: 6, spread: 0.22, size: 0.06, rise: 0.4, rate: 0.5 }); p2Sparkle([-1.9, 1.6, -0.2], T, cam, { n: 8, w: 0.1, h: 0.45, d: 0.3, size: 0.035, seed: 12 }); }
+    const ph0 = lt > 0.6 && T < tC + 0.15; if (T > tC - 0.2) st.L.push({ p: [-1.2, 1.3, -0.4], r: 2.2, c: [0.75, 0.82, 1], i: 0.7 }); return { cam, env: ph0 ? envPhoneN(st.L, { focus: dist(cam.eye, ROOM.PHONE_I) }) : envRoomN(st.L, { focus: T > tC ? dist(cam.eye, CAL) : dist(cam.eye, [-1.38, 1.15, -1.15]), aperture: 0.06, exposure: (envRoomN(st.L).exposure || 1) * 1.15 }) }; }, { tr: 'tilt', dir: -1, d: 0.18, th: 0.45 }); }
 // ---- S4 "Nagtanong ako sa classmate ko kung sino nagbebenta ng bouquet. Bumili ako, five hundred pesos. Sabi ko, iabot na lang sa akin sa mismong araw. Favorite color niya pink. Kaya pink bouquet yung pinili ko."
 // his classroom on a normal day, full of classmates: he asks a classmate at the front, follows his finger to the girl by the window, pays her 500, then her phone: pink
 const SELL_AT = [1.2, 0, -1.45], KY_SELL = [1.1, 0, -2.25], STB_AT = [-1.6, 0, -1.45], KY_ASK = [-1.25, 0, -2.0];

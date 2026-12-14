@@ -82,12 +82,14 @@ function hbXmas(T, cam, L) { const PC = [[1, 0.35, 0.4], [0.4, 0.85, 1], [1, 0.8
   for (let x = -13.7; x < 13; x += 4) { pGarland([x + 0.2, 6.2, -1.95], [x + 3.8, 6.2, -1.95], 46, 0.34, T, 1); pGarland([x + 0.2, 2.92, -1.95], [x + 3.8, 2.92, -1.95], 46, 0.3, T, 1); }
   put(M.mm(M.T(8.3, 3.95, -1.93), M.S(3.0, 0.75, 1)), [1, 1, 1], { mesh: 'quad', tex: TX.p3_banner, noShadow: 1 }); }
 // ---------------------------------------------------------------- HER PORCH (call after herStreet): table, chairs, a parol at the door, lights on the fence
-const PORCH = { TABLE: [-2.0, 0.04, -4.55], KYLE: [-2.45, 0.04, -5.1], HER: [-1.55, 0.04, -5.1] };
-function herPorch(T, cam, L, o) { o = o || {}; ikTable(PORCH.TABLE[0], 0.04, PORCH.TABLE[2], [0.9, 0.9, 0.88]); pMonobloc(PORCH.KYLE[0], PORCH.KYLE[2] - 0.05, 0.35); pMonobloc(PORCH.HER[0], PORCH.HER[2] - 0.05, -0.35); pMonobloc(-0.85, -4.35, -1.75);
-  if (o.bouquet) pBouquet([PORCH.TABLE[0] + 0.12, 0.6, PORCH.TABLE[2] + 0.02], -0.5, 0.62, 1.45); if (o.glasses) for (let i = 0; i < 3; i++) put(M.mm(M.T(PORCH.TABLE[0] - 0.18 + i * 0.16, 0.62, PORCH.TABLE[2] - 0.1 + (i % 2) * 0.08), M.S(0.065, 0.11, 0.065)), [0.95, 0.6, 0.2], { mesh: 'cyl32', spec: 1.2 });
-  pParol([0.6, 2.75, -6.25], 0.75, [1, 0.45, 0.5], T, cam, L); pGarland([-3.6, 3.0, -6.5], [3.6, 3.0, -6.5], 44, 0.18, T, 1); for (let i = 0; i < 6; i++) ball([-4.2 + i * 0.6, 1.8, -3.49], 0.04, [[0.85, 0.12, 0.15], [0.12, 0.55, 0.25], [0.95, 0.75, 0.2]][i % 3], { em: 1.2, noShadow: 1 }); }
+const PORCH = { TABLE: [-1.35, 0.04, -5.0], KYLE: [-2.1, 0.04, -4.5], HER: [-2.1, 0.04, -5.5] };   // side by side, facing the gate side of the yard
+function herPorch(T, cam, L, o) { o = o || {}; ikTable(PORCH.TABLE[0], 0.04, PORCH.TABLE[2], [0.9, 0.9, 0.88]); pMonobloc(PORCH.KYLE[0] - 0.05, PORCH.KYLE[2], Math.PI / 2 - 0.25); pMonobloc(PORCH.HER[0] - 0.05, PORCH.HER[2], Math.PI / 2 + 0.25);
+  if (o.bouquet) pBouquet([PORCH.TABLE[0] - 0.05, 0.6, PORCH.TABLE[2] - 0.12], 1.2, 0.62, 1.45); if (o.glasses) for (let i = 0; i < 3; i++) put(M.mm(M.T(PORCH.TABLE[0] - 0.18 + i * 0.16, 0.62, PORCH.TABLE[2] - 0.1 + (i % 2) * 0.08), M.S(0.065, 0.11, 0.065)), [0.95, 0.6, 0.2], { mesh: 'cyl32', spec: 1.2 });
+  pParol([0.6, 2.75, -6.25], 0.75, [1, 0.45, 0.5], T, cam, L); pGarland([-3.6, 3.0, -6.5], [3.6, 3.0, -6.5], 44, 0.18, T, 1); }
 // ---------------------------------------------------------------- HIS ROOM: the December calendar on the wall above the desk (call after room)
-function roomCal() { put(M.mm(M.T(1.955, 1.92, -0.25), M.RY(-Math.PI / 2), M.S(0.42, 0.42, 1)), [1, 1, 1], { mesh: 'quad', tex: TX.p3_cal, noShadow: 1 }); tube([1.96, 2.14, -0.25], [1.96, 2.2, -0.25], 0.006, [0.3, 0.3, 0.3], { stud: 0 }); }
+// o.west: on the wall beside his bed instead (where the camera can turn to it straight from his phone)
+function roomCal(o) { if (o && o.west) { put(M.mm(M.T(-1.955, 1.6, -0.2), M.RY(Math.PI / 2), M.S(0.42, 0.42, 1)), [1, 1, 1], { mesh: 'quad', tex: TX.p3_cal, noShadow: 1 }); tube([-1.96, 1.82, -0.2], [-1.96, 1.88, -0.2], 0.006, [0.3, 0.3, 0.3], { stud: 0 }); return; }
+  put(M.mm(M.T(1.955, 1.92, -0.25), M.RY(-Math.PI / 2), M.S(0.42, 0.42, 1)), [1, 1, 1], { mesh: 'quad', tex: TX.p3_cal, noShadow: 1 }); tube([1.96, 2.14, -0.25], [1.96, 2.2, -0.25], 0.006, [0.3, 0.3, 0.3], { stud: 0 }); }
 // ---------------------------------------------------------------- THE MALL, inside: a long concourse, shops on both sides, a giant tree in the atrium, the arcade
 const MALL = { TREE: [0, 0, 0], ARC: [10, 0, 3.4], HOOP: [6.4, 0, 4.6], CLAW: [13.4, 0, 5.6], ENTRY: [-17, 0, 0] };
 function pShop(x, z, side, idx, col) { const s = side, zf = z, D = 3.2, w = 4.6, back = zf + s * D; // s = -1: north side (front faces +z)

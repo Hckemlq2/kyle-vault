@@ -62,4 +62,6 @@ film_end.js: 'tilt' join (vertical whip, vertical motion blur). anim.js: look: [
 - herStreet takes noBike to hide the yard motorbike when it blocks a hold.
 - A glide whose target sweeps across a big prop close by (the 6 m mall tree) fills whole frames with it (dark green). When the cast also has to jump to a new spot, that is a time skip: split the scene into two shots with a join instead of hiding the jump behind the prop.
 - A phone insert can't be reached by gliding into his eyes: the camera passes through his head and the dark depth proxy (black frames). Hold the phone low at his side and look at it from beside him with a long lens (fov 15); put his hands at the phone's lower corners, behind it, so the clock stays readable.
+- Same in bed (S14): the old Part 2 insert spot (ROOM.PHONE_I) is out of his reach, and gliding to it went through his lap and the blanket (near-black frames). Now one phone stays in his hands the whole scene (just in front of the natural hold), the close-up is taken from above and in front of it at fov 30, and the phone turns up toward the camera as it comes in.
+- checkseg only flags a frame darker than 8 or a one-frame flash; also look at the darkest frames of each piece (share of pixels under 31): above about 90% is a black frame for blackdetect's looser test.
 - Sound: snd/sfx_p3_*.py + build_p3.sh; VG 0.9 gives -14.1 LUFS.

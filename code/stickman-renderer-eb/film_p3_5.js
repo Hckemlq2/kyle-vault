@@ -2,7 +2,9 @@
 // the walk home alone, his room: "Okay lang ba tayo?"
 'use strict';
 { const t0 = ph(39), tSad = at('nalungkot'), tLk = ph(41) - 0.25, tLim = ph(43), tDec = ph(44), tTell = at('naisip') - 0.1, tHand = at('pagpapakilala') - 0.1, tOut = ph(45), tHan = at('naghanap'), tBye = at('nag-bye'), tSak = ph(46);
-  const P = 0.15, HP = [-0.3, -6.0], NP0 = [0.45, -6.75], BP0 = [1.15, -6.35], KP0 = [-0.95, -7.4], KP1 = [-1.05, -6.0], PL = [-0.93, P + 0.86, -7.1], KEYE = [-0.93, P + 1.3, -7.42];
+  const P = 0.15, HP = [-0.3, -6.0], NP0 = [0.45, -6.75], BP0 = [1.15, -6.35], KP0 = [-0.95, -7.4], KP1 = [-1.05, -6.0], PL = [-1.2, P + 0.8, -7.05], KEYE = [-0.93, P + 1.3, -7.42], E1 = [-2.0, P + 1.55, -6.8];   // the phone is held low on his right; the insert looks at it from beside him, clear of his head
+  const PAIM = V.lerp(KEYE, E1, 0.6), PF = V.norm(V.sub(PAIM, PL)), PX = V.norm(V.cross([0, 1, 0], PF)), PY = V.cross(PF, PX);
+  const PHAND = e => V.add(PL, V.add(V.add(V.mul(PY, -0.07), V.mul(PX, e * 0.03)), V.mul(PF, -0.04)));   // hands at the phone's lower corners, behind it, so the clock stays clear
   const tArr = tOut + 2.4, tGo = tBye + 0.45, TX0 = 2.6, TZ = -0.65;
   const trikeX = T => T < tArr ? TX0 + 12 * (1 - smooth(sat((T - (tArr - 1.7)) / 1.7))) ** 2 : T < tGo ? TX0 : TX0 + 1.4 * (T - tGo) ** 2;
   const seat = (T, k) => [trikeX(T) - 0.45, 0, TZ - 0.45 + k * 0.26];
@@ -13,7 +15,7 @@
   const yP = z => z < -1.45 ? P : 0, L = t => t - t0;
   shot(t0, (lt, u, T) => { const cam = camPath(lt, [{ a: -0.2, b: 2.6, c0: CAM([-0.25, 1.62, -4.6], [-0.4, 1.1, -8.2], 42), c1: CAM([-0.3, 1.58, -2.9], [-0.45, 1.05, -7.0], 42) },
       { a: L(tSad) + 0.75, b: L(tLk) - 0.1, c0: CAM([-2.6, 1.62, -8.95], [-0.3, 1.0, -6.0], 40), c1: CAM([-2.55, 1.6, -8.8], [-0.3, 1.0, -6.0], 39) },
-      { a: L(tLk) + 0.55, b: L(tLim) - 0.1, c0: CAM(V.lerp(KEYE, PL, 0.42), PL, 36), c1: CAM(V.lerp(KEYE, PL, 0.55), V.add(PL, [0, -0.004, 0]), 36) },
+      { a: L(tLk) + 0.55, b: L(tLim) - 0.1, c0: CAM(E1, PL, 15), c1: CAM(V.lerp(E1, PL, 0.08), V.add(PL, [0, -0.004, 0]), 14) },
       { a: L(tLim) + 0.55, b: L(tDec) + 0.2, c0: CAM([-3.2, 6.4, -1.1], [-0.9, 0.7, -7.0], 44), c1: CAM([-3.4, 6.9, -0.7], [-0.9, 0.65, -7.0], 44) },
       { a: L(tDec) + 0.95, b: L(tOut) - 0.1, c0: CAM([-0.55, 1.52, -3.45], [-0.68, 1.05, -6.0], 42), c1: CAM([-0.6, 1.5, -3.7], [-0.68, 1.06, -6.0], 41) },
       { a: L(tOut) + 0.45, b: L(tArr) + 0.1, c0: CAM([-3.6, 2.1, -7.2], [0.7, 1.0, -4.2], 44), c1: CAM([-3.4, 2.05, -6.9], [2.0, 0.98, -2.0], 44) },
@@ -37,8 +39,8 @@
     // Kyle
     { const p = walkPath(T, T, legs(T, wK)), hold = T > tHand + 0.1 && T < tOut + 0.1, ph = T > tLk - 0.15 && T < tLim + 0.2;
       const JK = perform(CAST.kyleP, T, cam, { walk: legs(T, wK), at: [0, yP(p.z), 0], yaw: T < tDec ? 0.15 : T < tOut ? 1.57 : T > tOut + 2.3 ? 0.9 : undefined, keys: [[-9, 'relaxed', { face: 'happy' }], [tSad - 0.2, 'relaxed', { face: 'calm' }], [tSad + 0.2, 'sad', { face: 'sad' }], [tLk - 0.2, HOLD, { face: 'sad' }], [tLim + 0.25, 'sad', { face: 'teary' }], [tDec + 0.9, TELL, { face: 'calm' }], [tHand, 'clasp', { face: 'softsmile' }], [tOut + 0.3, 'relaxed', { face: 'smile' }], [tBye + 0.15, 'wave', { face: 'softsmile' }], [tGo + 0.8, 'wave', { face: 'sad' }], [tGo + 1.3, 'sad', { face: 'sad' }]],
-        look: [[-9, null], [tSad, [-0.3, 1.2, -6.0]], [tLk - 0.1, PL], [tLim + 0.2, [-0.3, 1.2, -6.0]], [tOut + 0.2, null], [tArr + 0.3, [trikeX(tArr) - 0.45, 1.2, -1.1]]], talk: [[tTell, tHand - 0.2]], handR: hold ? [-0.68, P + 0.78, -5.93] : ph ? V.add(PL, [0.035, -0.06, 0]) : undefined, handL: ph ? V.add(PL, [-0.035, -0.06, 0]) : undefined });
-      if (ph) phoneAt(PL, KEYE, 'p3_lock', { em: 0.55, glow: 0.3, L: st.L, cam }); }
+        look: [[-9, null], [tSad, [-0.3, 1.2, -6.0]], [tLk - 0.1, PL], [tLim + 0.2, [-0.3, 1.2, -6.0]], [tOut + 0.2, null], [tArr + 0.3, [trikeX(tArr) - 0.45, 1.2, -1.1]]], talk: [[tTell, tHand - 0.2]], handR: hold ? [-0.68, P + 0.78, -5.93] : ph ? PHAND(-1) : undefined, handL: ph ? PHAND(1) : undefined });
+      if (ph) phoneAt(PL, PAIM, 'p3_lock', { em: 0.55, glow: 0.3, L: st.L, cam }); }
     // the plaza at dusk: people in and out of the mall, on the benches, at the fishball cart, kids under the big parol, the guard; across the road
     crowd('d1', () => { xWalk(XC(1), T, cam, [-3.2, -11.2], [-14, -2.2], { y: P, ph: 0.1 }); xWalk(XC(4), T, cam, [-14.5, -2.6], [-3.6, -11.2], { y: P, ph: 0.55 }); xWalk(XC(6), T, cam, [-2.7, -11.2], [-14, -3.0], { y: P, ph: 0.8 }); });
     crowd('d2', () => { xWalk(XC(7), T, cam, [3.3, -11.2], [14, -2.4], { y: P, ph: 0.3 }); xWalk(XC(8), T, cam, [14.5, -2.9], [3.8, -11.2], { y: P, ph: 0.7 }); xStand(XC(10), T, cam, [5.0, P, -8.9], 0.2, { mood: 'calm', mute: 1 }); });
@@ -59,11 +61,14 @@
     return { cam, env: envStreetN(st.L, { focus: dist(cam.eye, [pk.x, 1.2, -4.75]), aperture: 0.07 }) }; }, { tr: 'zoom', d: 0.2, zin: 0.5, zout: 0.4 }); }
 // ---- S14 "Pagdating ko, nagbihis ako, tapos chinat ko siya. 'Okay lang ba tayo?'": his room: in the door, quiet; the camera drifts to the bed: changed, lying down, typing; into the phone: the message, Sent
 { const t0 = ph(48), tB = at('nagbihis'), tT = at('tapos#3'), tO = at('okay#2'), tSe = at('tayo') + 0.12;
+  // the phone close-up is seen from above and in front of it (never through his head or the blanket); the phone turns up toward that view as the camera comes in
+  const PI3 = [-1.33, 0.97, -0.74], PW = [-1.22, 1.375, -0.58], PAIM3 = T => V.lerp(PH_EYE0, PW, smooth(sat((T - tO + 0.75) / 0.45))), PHR3 = T => ikFace(PI3, PAIM3(T), 0.04);
+  const PCORN = (T, e) => { const f = V.norm(V.sub(PAIM3(T), PI3)), x = V.norm(V.cross([0, 1, 0], f)), y = V.cross(f, x); return V.add(PI3, V.add(V.add(V.mul(x, e * 0.06), V.mul(y, -0.11)), V.mul(f, -0.03))); };   // his hands at the phone's lower corners
   shot(t0, (lt, u, T) => { const cam = camPath(lt, [{ a: 0, b: tB - t0 - 0.1, c0: CAM([-0.95, 1.5, 1.45], [0.55, 1.12, 0.45], 46), c1: CAM([-0.85, 1.48, 1.3], [0.55, 1.12, 0.45], 46) },
       { a: tB + 0.55 - t0, b: tO - 0.75 - t0, c0: CAM([0.25, 1.36, 0.15], [-1.38, 1.02, -1.15], 46), c1: CAM([0.05, 1.33, -0.1], [-1.38, 1.04, -1.15], 45) },
-      { a: tO - 0.25 - t0, b: 6, c0: CAM(V.lerp(PH_EYE, ROOM.PHONE_I, 0.12), V.add(ROOM.PHONE_I, [0, 0.012, 0]), 36), c1: CAM(V.lerp(PH_EYE, ROOM.PHONE_I, 0.2), V.add(ROOM.PHONE_I, [0, 0.008, 0]), 36) }]);
+      { a: tO - 0.25 - t0, b: 6, c0: CAM(PW, V.add(PI3, [0, 0.012, 0]), 30), c1: CAM(V.lerp(PW, PI3, 0.15), V.add(PI3, [0, 0.008, 0]), 30) }]);
     const st = room(T, cam, { night: 1 }); roomCal();
     if (T < tB + 0.2) perform(CAST.kyleP, T, cam, { walk: { from: [1.0, 1.5], to: [0.55, 0.5], t0: t0 - 0.6, t1: t0 + 0.7, stride: 0.42 }, yaw: -0.4, keys: [[-9, 'sad', { face: 'sad' }]], look: [-9, [-1.3, 1.0, -1.0]] });
-    else { const J = perform(CAST.kyleH, T, cam, Object.assign({ keys: [[-9, HOLD, { face: 'sad' }], [tT, HOLDT(Math.sin(stepT(T, 15) * 31) * 0.035), { face: 'sad' }], [tO + 0.6, HOLD, { face: 'sad' }]] }, IN_BED)); if (T < tO - 0.3) phoneInHands(J, 'p2_night', st.L, cam, { glow: 0.6 }); }
-    if (T > tO - 0.3) ikPhone(ROOM.PHONE_I, PH_R, 'p2_night', { em: 0.2, ov: [{ tex: 'p3_b_okay', x: 0, y: 0.24, w: 0.98, h: 0.108, s: pop(T, tO + 0.05) }, { tex: 'p3_sent', x: 0, y: 0.165, w: 0.98, h: 0.06, s: pop(T, tSe, 0.12) }], thumbs: typeThumbs(T, T < tO), glow: 0.3, L: st.L, cam });
+    else { const J = perform(CAST.kyleH, T, cam, Object.assign({ keys: [[-9, HOLD, { face: 'sad' }], [tT, HOLDT(Math.sin(stepT(T, 15) * 31) * 0.035), { face: 'sad' }], [tO + 0.6, HOLD, { face: 'sad' }]], handR: PCORN(T, 1), handL: PCORN(T, -1) }, IN_BED)); }
+    if (T >= tB + 0.2) ikPhone(PI3, PHR3(T), 'p2_night', { em: 0.2, ov: [{ tex: 'p3_b_okay', x: 0, y: 0.24, w: 0.98, h: 0.108, s: pop(T, tO + 0.05) }, { tex: 'p3_sent', x: 0, y: 0.165, w: 0.98, h: 0.06, s: pop(T, tSe, 0.12) }], thumbs: typeThumbs(T, T < tO), glow: 0.3, L: st.L, cam });
     const ph0 = T > tO - 0.1; return { cam, env: ph0 ? envPhoneN(st.L, { focus: dist(cam.eye, ROOM.PHONE_I) }) : envRoomN(st.L, { focus: T < tB ? dist(cam.eye, [0.55, 1.1, 0.5]) : dist(cam.eye, [-1.38, 1.15, -1.15]), aperture: 0.06 }) }; }, { tr: 'zoom', d: 0.2, zin: 0.5, zout: 0.4 }); }
